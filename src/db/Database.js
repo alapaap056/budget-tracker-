@@ -1,0 +1,52 @@
+import { mkdirSync, readFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import SqliteDatabase from 'better-sqlite3';
+
+const here = dirname(fileURLToPath(import.meta.url));
+const schema = readFileSync(resolve(here, 'schema.sql'), 'utf8');
+
+const DEFAULT_CATEGORIES = [
+  { name: 'Salary', type: 'income' },
+  { name: 'Food', type: 'expense' },
+  { name: 'Transport', type: 'expense' },
+  { name: 'Entertainment', type: 'expense' },
+];
+
+export class Database {
+  #connection;
+
+  constructor(path = process.env.DB_PATH ?? './data/budget.db') {
+    if (path !== ':memory:') {
+      mkdirSync(dirname(resolve(path)), { recursive: true });
+    }
+    this.#connection = new SqliteDatabase(path);
+    this.#connection.pragma('foreign_keys = ON');
+  }
+
+  get connection() {
+    return this.#connection;
+  }
+
+  initialize() {
+    this.#connection.exec(schema);
+    const { count } = this.#connection
+      .prepare('SELECT COUNT(*) AS count FROM categories')
+      .get();
+    if (count === 0) {
+      const insert = this.#connection.prepare(
+        'INSERT INTO categories (name, type) VALUES (?, ?)',
+      );
+      this.#connection.transaction(() => {
+        for (const category of DEFAULT_CATEGORIES) {
+          insert.run(category.name, category.type);
+        }
+      })();
+    }
+    return this;
+  }
+
+  close() {
+    this.#connection.close();
+  }
+}

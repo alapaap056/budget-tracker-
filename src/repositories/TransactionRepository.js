@@ -1,0 +1,102 @@
+import { Transaction } from '../domain/Transaction.js';
+
+function toTransaction(row) {
+  return new Transaction({
+    id: row.id,
+    categoryId: row.category_id,
+    amountCents: row.amount_cents,
+    date: row.date,
+    note: row.note,
+  });
+}
+
+export class TransactionRepository {
+  #db;
+
+  constructor(db) {
+    this.#db = db;
+  }
+
+  findAll({ month, categoryId } = {}) {
+    const clauses = [];
+    const params = [];
+    if (month) {
+      clauses.push('date LIKE ?');
+      params.push(`${month}-%`);
+    }
+    if (categoryId !== undefined && categoryId !== null) {
+      clauses.push('category_id = ?');
+      params.push(categoryId);
+    }
+    let sql = 'SELECT id, category_id, amount_cents, date, note FROM transactions';
+    if (clauses.length > 0) {
+      sql += ` WHERE ${clauses.join(' AND ')}`;
+    }
+    sql += ' ORDER BY date DESC, id DESC';
+    return this.#db.prepare(sql).all(...params).map(toTransaction);
+  }
+
+  findById(id) {
+    const row = this.#db
+      .prepare('SELECT id, category_id, amount_cents, date, note FROM transactions WHERE id = ?')
+      .get(id);
+    return row ? toTransaction(row) : null;
+  }
+
+  findByMonth(year, month) {
+    return this.findAll({ month: `${year}-${String(month).padStart(2, '0')}` });
+  }
+
+  create({ categoryId, amountCents, date, note }) {
+    const transaction = new Transaction({ categoryId, amountCents, date, note });
+    const result = this.#db
+      .prepare(
+        'INSERT INTO transactions (category_id, amount_cents, date, note) VALUES (?, ?, ?, ?)',
+      )
+      .run(
+        transaction.categoryId,
+        transaction.amountCents,
+        transaction.date,
+        transaction.note,
+      );
+    return new Transaction({
+      id: Number(result.lastInsertRowid),
+      categoryId: transaction.categoryId,
+      amountCents: transaction.amountCents,
+      date: transaction.date,
+      note: transaction.note,
+    });
+  }
+
+  update(id, { categoryId, amountCents, date, note }) {
+    const transaction = this.findById(id);
+    if (!transaction) {
+      return null;
+    }
+    transaction.update({ categoryId, amountCents, date, note });
+    this.#db
+      .prepare(
+        'UPDATE transactions SET category_id = ?, amount_cents = ?, date = ?, note = ? WHERE id = ?',
+      )
+      .run(
+        transaction.categoryId,
+        transaction.amountCents,
+        transaction.date,
+        transaction.note,
+        id,
+      );
+    return transaction;
+  }
+
+  delete(id) {
+    const result = this.#db.prepare('DELETE FROM transactions WHERE id = ?').run(id);
+    return result.changes > 0;
+  }
+
+  existsByCategory(categoryId) {
+    const row = this.#db
+      .prepare('SELECT 1 AS found FROM transactions WHERE category_id = ? LIMIT 1')
+      .get(categoryId);
+    return row !== undefined;
+  }
+}
