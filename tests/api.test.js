@@ -1,4 +1,4 @@
-import { test } from 'node:test';
+import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createApp } from '../src/app.js';
 import { Database } from '../src/db/Database.js';
@@ -44,125 +44,127 @@ function post(baseUrl, path, body) {
   });
 }
 
-test('POST /api/categories creates a category', async (t) => {
-  const { baseUrl, server, database } = await createTestApp();
-  t.after(() => {
-    server.close();
-    database.close();
+describe('API', () => {
+  test('POST /api/categories creates a category', async (t) => {
+    const { baseUrl, server, database } = await createTestApp();
+    t.after(() => {
+      server.close();
+      database.close();
+    });
+
+    const response = await post(baseUrl, '/api/categories', {
+      name: 'Books',
+      type: 'expense',
+    });
+    assert.equal(response.status, 201);
+    const body = await response.json();
+    assert.equal(body.name, 'Books');
+    assert.equal(body.type, 'expense');
+    assert.equal(typeof body.id, 'number');
   });
 
-  const response = await post(baseUrl, '/api/categories', {
-    name: 'Books',
-    type: 'expense',
-  });
-  assert.equal(response.status, 201);
-  const body = await response.json();
-  assert.equal(body.name, 'Books');
-  assert.equal(body.type, 'expense');
-  assert.equal(typeof body.id, 'number');
-});
+  test('POST /api/transactions rejects a zero amount', async (t) => {
+    const { baseUrl, server, database } = await createTestApp();
+    t.after(() => {
+      server.close();
+      database.close();
+    });
 
-test('POST /api/transactions rejects a zero amount', async (t) => {
-  const { baseUrl, server, database } = await createTestApp();
-  t.after(() => {
-    server.close();
-    database.close();
-  });
-
-  const response = await post(baseUrl, '/api/transactions', {
-    categoryId: 2,
-    amountCents: 0,
-    date: '2026-12-01',
-  });
-  assert.equal(response.status, 400);
-  const body = await response.json();
-  assert.equal(body.error.type, 'ValidationError');
-});
-
-test('POST /api/transactions rejects an unknown category', async (t) => {
-  const { baseUrl, server, database } = await createTestApp();
-  t.after(() => {
-    server.close();
-    database.close();
+    const response = await post(baseUrl, '/api/transactions', {
+      categoryId: 2,
+      amountCents: 0,
+      date: '2026-12-01',
+    });
+    assert.equal(response.status, 400);
+    const body = await response.json();
+    assert.equal(body.error.type, 'ValidationError');
   });
 
-  const response = await post(baseUrl, '/api/transactions', {
-    categoryId: 9999,
-    amountCents: 1000,
-    date: '2026-12-01',
-  });
-  assert.equal(response.status, 400);
-  const body = await response.json();
-  assert.equal(body.error.type, 'ValidationError');
-});
+  test('POST /api/transactions rejects an unknown category', async (t) => {
+    const { baseUrl, server, database } = await createTestApp();
+    t.after(() => {
+      server.close();
+      database.close();
+    });
 
-test('DELETE /api/categories returns 409 when transactions exist', async (t) => {
-  const { baseUrl, server, database } = await createTestApp();
-  t.after(() => {
-    server.close();
-    database.close();
-  });
-
-  const categoryResponse = await post(baseUrl, '/api/categories', {
-    name: 'Books',
-    type: 'expense',
-  });
-  const category = await categoryResponse.json();
-  await post(baseUrl, '/api/transactions', {
-    categoryId: category.id,
-    amountCents: 1000,
-    date: '2026-12-01',
+    const response = await post(baseUrl, '/api/transactions', {
+      categoryId: 9999,
+      amountCents: 1000,
+      date: '2026-12-01',
+    });
+    assert.equal(response.status, 400);
+    const body = await response.json();
+    assert.equal(body.error.type, 'ValidationError');
   });
 
-  const response = await fetch(`${baseUrl}/api/categories/${category.id}`, {
-    method: 'DELETE',
-  });
-  assert.equal(response.status, 409);
-  const body = await response.json();
-  assert.equal(body.error.type, 'ConflictError');
-});
+  test('DELETE /api/categories returns 409 when transactions exist', async (t) => {
+    const { baseUrl, server, database } = await createTestApp();
+    t.after(() => {
+      server.close();
+      database.close();
+    });
 
-test('GET /api/summary/:year/:month returns monthly totals', async (t) => {
-  const { baseUrl, server, database } = await createTestApp();
-  t.after(() => {
-    server.close();
-    database.close();
-  });
+    const categoryResponse = await post(baseUrl, '/api/categories', {
+      name: 'Books',
+      type: 'expense',
+    });
+    const category = await categoryResponse.json();
+    await post(baseUrl, '/api/transactions', {
+      categoryId: category.id,
+      amountCents: 1000,
+      date: '2026-12-01',
+    });
 
-  const wages = await (
-    await post(baseUrl, '/api/categories', { name: 'Wages', type: 'income' })
-  ).json();
-  const groceries = await (
-    await post(baseUrl, '/api/categories', { name: 'Groceries', type: 'expense' })
-  ).json();
-  await post(baseUrl, '/api/transactions', {
-    categoryId: wages.id,
-    amountCents: 500000,
-    date: '2026-12-01',
-  });
-  await post(baseUrl, '/api/transactions', {
-    categoryId: groceries.id,
-    amountCents: 1250,
-    date: '2026-12-02',
+    const response = await fetch(`${baseUrl}/api/categories/${category.id}`, {
+      method: 'DELETE',
+    });
+    assert.equal(response.status, 409);
+    const body = await response.json();
+    assert.equal(body.error.type, 'ConflictError');
   });
 
-  const response = await fetch(`${baseUrl}/api/summary/2026/12`);
-  assert.equal(response.status, 200);
-  const summary = await response.json();
-  assert.equal(summary.incomeCents, 500000);
-  assert.equal(summary.expenseCents, 1250);
-  assert.equal(summary.balanceCents, 498750);
-});
+  test('GET /api/summary/:year/:month returns monthly totals', async (t) => {
+    const { baseUrl, server, database } = await createTestApp();
+    t.after(() => {
+      server.close();
+      database.close();
+    });
 
-test('unknown route returns the error shape', async (t) => {
-  const { baseUrl, server, database } = await createTestApp();
-  t.after(() => {
-    server.close();
-    database.close();
+    const wages = await (
+      await post(baseUrl, '/api/categories', { name: 'Wages', type: 'income' })
+    ).json();
+    const groceries = await (
+      await post(baseUrl, '/api/categories', { name: 'Groceries', type: 'expense' })
+    ).json();
+    await post(baseUrl, '/api/transactions', {
+      categoryId: wages.id,
+      amountCents: 500000,
+      date: '2026-12-01',
+    });
+    await post(baseUrl, '/api/transactions', {
+      categoryId: groceries.id,
+      amountCents: 1250,
+      date: '2026-12-02',
+    });
+
+    const response = await fetch(`${baseUrl}/api/summary/2026/12`);
+    assert.equal(response.status, 200);
+    const summary = await response.json();
+    assert.equal(summary.incomeCents, 500000);
+    assert.equal(summary.expenseCents, 1250);
+    assert.equal(summary.balanceCents, 498750);
   });
 
-  const response = await fetch(`${baseUrl}/api/nope`);
-  assert.equal(response.status, 404);
-  const body = await response.json();
-  assert.equal(body.error.type, 'NotFoundError');
+  test('unknown route returns the error shape', async (t) => {
+    const { baseUrl, server, database } = await createTestApp();
+    t.after(() => {
+      server.close();
+      database.close();
+    });
+
+    const response = await fetch(`${baseUrl}/api/nope`);
+    assert.equal(response.status, 404);
+    const body = await response.json();
+    assert.equal(body.error.type, 'NotFoundError');
+  });
 });
