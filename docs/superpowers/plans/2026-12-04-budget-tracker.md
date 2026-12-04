@@ -1,6 +1,6 @@
 # Budget Tracker Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** Build a single-user budget tracker REST API with Express and OOP JavaScript, backed by SQLite.
 
@@ -45,7 +45,7 @@
 - Produces: `createApp(deps)` returns an Express app. `deps` has optional controller objects; app exposes `GET /health`.
 - Produces: `src/index.js` starts the server when run directly.
 
-- [ ] **Step 1: Create `package.json`**
+- [x] **Step 1: Create `package.json`**
 
 ```json
 {
@@ -58,18 +58,18 @@
     "test": "node --test"
   },
   "dependencies": {
-    "better-sqlite3": "^12.0.0",
-    "express": "^4.21.0"
+    "better-sqlite3": "^13.2.0",
+    "express": "^4.22.3"
   }
 }
 ```
 
-- [ ] **Step 2: Install dependencies**
+- [x] **Step 2: Install dependencies**
 
 Run: `npm install`
 Expected: exit code 0.
 
-- [ ] **Step 3: Create `.env.example` and `.gitignore`**
+- [x] **Step 3: Create `.env.example` and `.gitignore`**
 
 `.env.example`:
 
@@ -86,7 +86,7 @@ data/
 .env
 ```
 
-- [ ] **Step 4: Write the failing smoke test**
+- [x] **Step 4: Write the failing smoke test**
 
 `tests/smoke.test.js`:
 
@@ -105,12 +105,12 @@ test('GET /health returns ok', async () => {
 });
 ```
 
-- [ ] **Step 5: Run test to verify it fails**
+- [x] **Step 5: Run test to verify it fails**
 
 Run: `npm test`
 Expected: FAIL, cannot find `src/app.js`.
 
-- [ ] **Step 6: Implement `src/app.js`**
+- [x] **Step 6: Implement `src/app.js`**
 
 ```js
 import express from 'express';
@@ -123,12 +123,12 @@ export function createApp({ categoryController, transactionController, summaryCo
 }
 ```
 
-- [ ] **Step 7: Run test to verify it passes**
+- [x] **Step 7: Run test to verify it passes**
 
 Run: `npm test`
 Expected: PASS.
 
-- [ ] **Step 8: Create `src/index.js` placeholder**
+- [x] **Step 8: Create `src/index.js` placeholder**
 
 ```js
 import { createApp } from './app.js';
@@ -139,7 +139,7 @@ createApp({}).listen(port, () => {
 });
 ```
 
-- [ ] **Step 9: Initialize git and commit**
+- [x] **Step 9: Initialize git and commit**
 
 ```bash
 git init
@@ -167,7 +167,7 @@ git commit -m "chore: project skeleton and health endpoint"
 - Produces: `new Transaction({ id, categoryId, amountCents, date, note })`, `transaction.update(data)`, `transaction.toJSON()`.
 - Produces: `new MonthlySummary({ month, transactions, categories })`, getters `month`, `incomeCents`, `expenseCents`, `balanceCents`, `byCategory`, `toJSON()`.
 
-- [ ] **Step 1: Write failing domain tests**
+- [x] **Step 1: Write failing domain tests**
 
 `tests/domain.test.js`:
 
@@ -222,12 +222,12 @@ test('MonthlySummary totals income, expenses, and balance', () => {
 });
 ```
 
-- [ ] **Step 2: Run tests to verify they fail**
+- [x] **Step 2: Run tests to verify they fail**
 
 Run: `npm test`
 Expected: FAIL, modules not found.
 
-- [ ] **Step 3: Implement error classes**
+- [x] **Step 3: Implement error classes**
 
 `src/errors/AppError.js`:
 
@@ -244,24 +244,24 @@ export class AppError extends Error {
 
 `ValidationError.js`, `NotFoundError.js`, `ConflictError.js` extend `AppError` with status `400`, `404`, `409` and matching type names.
 
-- [ ] **Step 4: Implement `Category`**
+- [x] **Step 4: Implement `Category`**
 
 Rules: trimmed name 1–60 chars, type `income` or `expense`. `update` applies the same validation. `toJSON` returns `{ id, name, type }`.
 
-- [ ] **Step 5: Implement `Transaction`**
+- [x] **Step 5: Implement `Transaction`**
 
 Rules: `categoryId` positive integer, `amountCents` positive integer, `date` matches `YYYY-MM-DD` and round-trips through `Date` (rejects `2026-02-30`), `note` optional trimmed string up to 200 chars (empty becomes `null`). `toJSON` returns camelCase fields.
 
-- [ ] **Step 6: Implement `MonthlySummary`**
+- [x] **Step 6: Implement `MonthlySummary`**
 
 Group transaction totals by `categoryId`. Build `byCategory` from categories that appear in the transactions, sorted by `type` then `name`. `balanceCents = incomeCents - expenseCents`.
 
-- [ ] **Step 7: Run tests to verify they pass**
+- [x] **Step 7: Run tests to verify they pass**
 
 Run: `npm test`
 Expected: PASS.
 
-- [ ] **Step 8: Commit**
+- [x] **Step 8: Commit**
 
 ```bash
 git add src/errors src/domain tests/domain.test.js
@@ -284,7 +284,7 @@ git commit -m "feat: domain model and typed errors"
 - Produces: `new CategoryRepository(db)` with `findAll`, `findById`, `findByNameAndType`, `create`, `update`, `delete`, `countTransactions`.
 - Produces: `new TransactionRepository(db)` with `findAll(filters)`, `findById`, `create`, `update`, `delete`, `findByMonth(year, month)`, `existsByCategory(categoryId)`.
 
-- [ ] **Step 1: Write failing repository tests**
+- [x] **Step 1: Write failing repository tests**
 
 `tests/repositories.test.js` uses `new Database(':memory:')`, initializes it, and asserts:
 
@@ -311,29 +311,29 @@ test('repositories round-trip domain objects', () => {
 
 Also assert duplicate `(name, type)` insert throws, and `findById` of a missing row returns `null`.
 
-- [ ] **Step 2: Run tests to verify they fail**
+- [x] **Step 2: Run tests to verify they fail**
 
 Run: `npm test`
 Expected: FAIL, modules not found.
 
-- [ ] **Step 3: Create `src/db/schema.sql`**
+- [x] **Step 3: Create `src/db/schema.sql`**
 
 Use the schema from `architecture.md` section 7: `categories` with `UNIQUE (name, type)`, `transactions` with foreign key and positive amount check, plus the two indexes.
 
-- [ ] **Step 4: Implement `Database`**
+- [x] **Step 4: Implement `Database`**
 
 Create parent directory for file paths unless path is `:memory:`. Open the connection, run `PRAGMA foreign_keys = ON`, execute `schema.sql`, and seed `Salary/income`, `Food/expense`, `Transport/expense`, `Entertainment/expense` only when `categories` is empty.
 
-- [ ] **Step 5: Implement repositories**
+- [x] **Step 5: Implement repositories**
 
 Use prepared statements. Map every row through `new Category({...})` or `new Transaction({...})`. Convert `amount_cents` to `amountCents` and `category_id` to `categoryId` at this boundary. `findAll` accepts optional `{ month, categoryId }` filters.
 
-- [ ] **Step 6: Run tests to verify they pass**
+- [x] **Step 6: Run tests to verify they pass**
 
 Run: `npm test`
 Expected: PASS.
 
-- [ ] **Step 7: Commit**
+- [x] **Step 7: Commit**
 
 ```bash
 git add src/db src/repositories tests/repositories.test.js
@@ -355,7 +355,7 @@ git commit -m "feat: sqlite database and repositories"
 - Produces: `new TransactionService(transactionRepository, categoryRepository)` with `list(filters)`, `get(id)`, `create(data)`, `update(id, data)`, `remove(id)`.
 - Produces: `new SummaryService(transactionRepository, categoryRepository)` with `getMonthly(year, month)` returning `MonthlySummary`.
 
-- [ ] **Step 1: Write failing service tests**
+- [x] **Step 1: Write failing service tests**
 
 Cover:
 
@@ -365,29 +365,29 @@ Cover:
 - Creating a transaction with a missing category throws `ValidationError`.
 - `SummaryService.getMonthly(2026, 13)` throws `ValidationError`.
 
-- [ ] **Step 2: Run tests to verify they fail**
+- [x] **Step 2: Run tests to verify they fail**
 
 Run: `npm test`
 Expected: FAIL, modules not found.
 
-- [ ] **Step 3: Implement `CategoryService`**
+- [x] **Step 3: Implement `CategoryService`**
 
 `get` and `remove` throw `NotFoundError` when absent. `create` and `update` check `findByNameAndType` and throw `ConflictError` on duplicates. `update` blocks a type change when `countTransactions(id) > 0`. `remove` blocks deletion when transactions exist.
 
-- [ ] **Step 4: Implement `TransactionService`**
+- [x] **Step 4: Implement `TransactionService`**
 
 `create` and `update` verify the category exists with `categoryRepository.findById`; otherwise throw `ValidationError('categoryId does not reference an existing category')`. Missing transaction ids throw `NotFoundError`.
 
-- [ ] **Step 5: Implement `SummaryService`**
+- [x] **Step 5: Implement `SummaryService`**
 
 Validate integer year and month 1–12. Format month as `YYYY-MM`. Load transactions with `findByMonth` and all categories with `findAll`, then return `new MonthlySummary(...)`.
 
-- [ ] **Step 6: Run tests to verify they pass**
+- [x] **Step 6: Run tests to verify they pass**
 
 Run: `npm test`
 Expected: PASS.
 
-- [ ] **Step 7: Commit**
+- [x] **Step 7: Commit**
 
 ```bash
 git add src/services tests/services.test.js
@@ -413,7 +413,7 @@ git commit -m "feat: services with business rules"
 - Consumes: services from Task 4 and `createApp` from Task 1.
 - Produces: mounted routes `/api/categories`, `/api/transactions`, `/api/summary`.
 
-- [ ] **Step 1: Write failing API tests**
+- [x] **Step 1: Write failing API tests**
 
 `tests/api.test.js` builds an in-memory stack:
 
@@ -442,33 +442,33 @@ Tests:
 - `GET /api/summary/2026/12` returns correct totals.
 - Unknown route returns `404` with the error shape.
 
-- [ ] **Step 2: Run tests to verify they fail**
+- [x] **Step 2: Run tests to verify they fail**
 
 Run: `npm test`
 Expected: FAIL, controllers or routes not found.
 
-- [ ] **Step 3: Implement controllers**
+- [x] **Step 3: Implement controllers**
 
 Each controller is a class taking one service in its constructor. Handlers are arrow-function class fields so `this` stays bound. Parse `req.params` and `req.body`, call the service, send `200`/`201`/`204`, and forward errors with `next(error)`.
 
-- [ ] **Step 4: Implement route factories**
+- [x] **Step 4: Implement route factories**
 
 Each module exports `createCategoryRoutes(controller)`, `createTransactionRoutes(controller)`, and `createSummaryRoutes(controller)` using `express.Router()`. Map the endpoints listed in `architecture.md` section 9.
 
-- [ ] **Step 5: Update `src/app.js`**
+- [x] **Step 5: Update `src/app.js`**
 
 Mount routes when their controller is present, add a catch-all 404 handler, and add the central error middleware mapping `AppError` to `{ error: { type, message } }` with its status code. Unknown errors log and return `500`.
 
-- [ ] **Step 6: Update `src/index.js`**
+- [x] **Step 6: Update `src/index.js`**
 
 Construct `Database` from `DB_PATH`, initialize it, build repositories, services, controllers, and the app, then listen on `PORT`. This is the only composition root.
 
-- [ ] **Step 7: Run tests to verify they pass**
+- [x] **Step 7: Run tests to verify they pass**
 
 Run: `npm test`
 Expected: PASS.
 
-- [ ] **Step 8: Commit**
+- [x] **Step 8: Commit**
 
 ```bash
 git add src tests/api.test.js
@@ -482,12 +482,12 @@ git commit -m "feat: http api and composition root"
 **Files:**
 - Modify: `architecture.md` only if implementation deviated.
 
-- [ ] **Step 1: Run the full test suite**
+- [x] **Step 1: Run the full test suite**
 
 Run: `npm test`
 Expected: all tests pass.
 
-- [ ] **Step 2: Start the server and smoke-test manually**
+- [x] **Step 2: Start the server and smoke-test manually**
 
 Run: `npm start` in one terminal, then:
 
@@ -498,7 +498,7 @@ curl http://localhost:3000/api/categories
 
 Expected: health returns `{ "status": "ok" }`; categories returns the seeded list.
 
-- [ ] **Step 3: Commit any remaining changes**
+- [x] **Step 3: Commit any remaining changes**
 
 ```bash
 git add -A
