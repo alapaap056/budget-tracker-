@@ -1,7 +1,7 @@
 CREATE TABLE IF NOT EXISTS categories (
   id     INTEGER PRIMARY KEY AUTOINCREMENT,
-  name   TEXT NOT NULL,
-  type   TEXT NOT NULL CHECK (type IN ('income', 'expense')),
+  name   TEXT    NOT NULL,
+  type   TEXT    NOT NULL CHECK (type IN ('income', 'expense')),
   UNIQUE (name, type)
 );
 
