@@ -8,7 +8,7 @@
   </head>
   <body>
     <header class="site-nav">
-      <span class="app-name">Budget Tracker</span>
+      <span class="brand"><span class="brand-mark" aria-hidden="true">₱</span>Budget Tracker</span>
       <nav aria-label="Main">
         <a href="index.html">Dashboard</a>
         <a href="transactions.html">Transactions</a>
@@ -23,11 +23,19 @@
       </div>
 
       <div class="page-head">
-        <h1>Categories</h1>
+        <div class="page-title">
+          <h1>Categories</h1>
+          <p class="page-subtitle">Choose how income and expenses are grouped.</p>
+        </div>
         <button type="button" id="add-category" class="primary-button">Add category</button>
       </div>
 
-      <p id="empty-state" class="empty-state" hidden>No categories yet.</p>
+      <div id="empty-state" class="empty-state" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+          <path d="M4 7h16v12H4z" /><path d="M4 10h16" /><path d="M8 15h4" />
+        </svg>
+        <p>No categories yet. Add one to start tracking.</p>
+      </div>
 
       <div class="table-wrap">
         <table class="data-table">
@@ -45,7 +53,10 @@
 
     <dialog id="category-dialog" class="dialog" aria-labelledby="category-title">
       <form id="category-form" novalidate>
-        <h2 id="category-title">Add category</h2>
+        <div class="dialog-head">
+          <h2 id="category-title">Add category</h2>
+          <button type="button" class="dialog-close" id="category-close" aria-label="Close">×</button>
+        </div>
         <p id="category-form-error" class="form-error" role="alert" hidden></p>
 
         <label class="form-field">
@@ -66,6 +77,8 @@
         </div>
       </form>
     </dialog>
+
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
     <script type="module" src="js/categories.js"></script>
   </body>

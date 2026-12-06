@@ -8,7 +8,7 @@
   </head>
   <body>
     <header class="site-nav">
-      <span class="app-name">Budget Tracker</span>
+      <span class="brand"><span class="brand-mark" aria-hidden="true">₱</span>Budget Tracker</span>
       <nav aria-label="Main">
         <a href="index.html" aria-current="page">Dashboard</a>
         <a href="transactions.html">Transactions</a>
@@ -23,7 +23,10 @@
       </div>
 
       <div class="page-head">
-        <h1>Dashboard</h1>
+        <div class="page-title">
+          <h1>Dashboard</h1>
+          <p class="page-subtitle">Monthly overview of money in and out.</p>
+        </div>
         <div class="month-control">
           <button type="button" id="prev-month" class="icon-button" aria-label="Previous month">‹</button>
           <input type="month" id="month-input" aria-label="Month" />
@@ -31,25 +34,37 @@
         </div>
       </div>
 
-      <section class="cards" aria-label="Monthly totals">
-        <article class="card">
-          <span class="card-label">Income</span>
-          <span class="card-value" id="income-total">₱0.00</span>
-        </article>
-        <article class="card">
-          <span class="card-label">Expense</span>
-          <span class="card-value" id="expense-total">₱0.00</span>
-        </article>
-        <article class="card">
+      <section class="overview" aria-label="Monthly totals">
+        <article class="card card-hero">
           <span class="card-label">Balance</span>
           <span class="card-value" id="balance-total">₱0.00</span>
+          <span class="card-caption">Income minus expense</span>
         </article>
+        <div class="card-stack">
+          <article class="card card-income">
+            <span class="card-label">Income</span>
+            <span class="card-value" id="income-total">₱0.00</span>
+          </article>
+          <article class="card card-expense">
+            <span class="card-label">Expense</span>
+            <span class="card-value" id="expense-total">₱0.00</span>
+          </article>
+        </div>
       </section>
 
-      <p id="empty-state" class="empty-state" hidden>No transactions in this month.</p>
+      <div id="empty-state" class="empty-state" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+          <path d="M4 7h16v12H4z" /><path d="M4 10h16" /><path d="M8 15h4" />
+        </svg>
+        <p>No transactions in this month yet.</p>
+        <a href="transactions.html">Add a transaction</a>
+      </div>
 
       <section id="income-section" class="summary-section">
-        <h2>Income by category</h2>
+        <div class="section-head">
+          <h2>Income by category</h2>
+          <span>Share of income</span>
+        </div>
         <div class="table-wrap">
           <table class="data-table">
             <thead>
@@ -61,7 +76,10 @@
       </section>
 
       <section id="expense-section" class="summary-section">
-        <h2>Expense by category</h2>
+        <div class="section-head">
+          <h2>Expense by category</h2>
+          <span>Share of expense</span>
+        </div>
         <div class="table-wrap">
           <table class="data-table">
             <thead>

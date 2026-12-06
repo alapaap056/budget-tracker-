@@ -8,7 +8,7 @@
   </head>
   <body>
     <header class="site-nav">
-      <span class="app-name">Budget Tracker</span>
+      <span class="brand"><span class="brand-mark" aria-hidden="true">₱</span>Budget Tracker</span>
       <nav aria-label="Main">
         <a href="index.html">Dashboard</a>
         <a href="transactions.html" aria-current="page">Transactions</a>
@@ -26,7 +26,10 @@
       </div>
 
       <div class="page-head">
-        <h1>Transactions</h1>
+        <div class="page-title">
+          <h1>Transactions</h1>
+          <p class="page-subtitle">Every peso in and out, filterable by month and category.</p>
+        </div>
         <button type="button" id="add-transaction" class="primary-button" disabled>Add transaction</button>
       </div>
 
@@ -43,7 +46,12 @@
         </label>
       </div>
 
-      <p id="empty-state" class="empty-state" hidden>No transactions match these filters.</p>
+      <div id="empty-state" class="empty-state" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+          <path d="M4 7h16v12H4z" /><path d="M4 10h16" /><path d="M8 15h4" />
+        </svg>
+        <p>No transactions match these filters.</p>
+      </div>
 
       <div class="table-wrap">
         <table class="data-table">
@@ -63,12 +71,15 @@
 
     <dialog id="transaction-dialog" class="dialog" aria-labelledby="transaction-title">
       <form id="transaction-form" novalidate>
-        <h2 id="transaction-title">Add transaction</h2>
+        <div class="dialog-head">
+          <h2 id="transaction-title">Add transaction</h2>
+          <button type="button" class="dialog-close" id="transaction-close" aria-label="Close">×</button>
+        </div>
         <p id="transaction-form-error" class="form-error" role="alert" hidden></p>
 
         <label class="form-field">
           <span>Amount (PHP)</span>
-          <input type="number" id="transaction-amount" step="0.01" min="0.01" required />
+          <input type="number" id="transaction-amount" step="0.01" min="0.01" inputmode="decimal" required />
         </label>
         <label class="form-field">
           <span>Date</span>
@@ -89,6 +100,8 @@
         </div>
       </form>
     </dialog>
+
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
     <script type="module" src="js/transactions.js"></script>
   </body>

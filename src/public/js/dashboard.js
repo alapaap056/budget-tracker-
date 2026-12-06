@@ -1,6 +1,7 @@
 import { getSummary } from './api.js';
 import { money, currentMonth, shiftMonth, splitMonth, escapeHtml } from './format.js';
 
+const main = document.querySelector('.page-main');
 const monthInput = document.getElementById('month-input');
 const prevButton = document.getElementById('prev-month');
 const nextButton = document.getElementById('next-month');
@@ -28,21 +29,31 @@ function clearError() {
   errorMessage.textContent = '';
 }
 
-function rowsFor(entries) {
-  const max = Math.max(...entries.map((entry) => entry.totalCents), 1);
+function skeletonRows() {
+  return Array.from(
+    { length: 3 },
+    () => '<tr class="skeleton-row"><td colspan="3"><div class="skeleton"></div></td></tr>',
+  ).join('');
+}
+
+function rowsFor(entries, total) {
   return entries
-    .map(
-      (entry) => `
+    .map((entry) => {
+      const percent = total > 0 ? Math.round((entry.totalCents / total) * 100) : 0;
+      return `
         <tr>
-          <td>${escapeHtml(entry.name)}</td>
-          <td class="amount">${money(entry.totalCents)}</td>
-          <td>
-            <div class="bar-track" aria-hidden="true">
-              <div class="bar-fill" style="width: ${Math.round((entry.totalCents / max) * 100)}%"></div>
+          <td data-label="Category">${escapeHtml(entry.name)}</td>
+          <td class="amount" data-label="Amount">${money(entry.totalCents)}</td>
+          <td data-label="Share">
+            <div class="share-cell">
+              <div class="bar-track" aria-hidden="true">
+                <div class="bar-fill" style="width: ${percent}%"></div>
+              </div>
+              <span class="share-value">${percent}%</span>
             </div>
           </td>
-        </tr>`,
-    )
+        </tr>`;
+    })
     .join('');
 }
 
@@ -55,16 +66,27 @@ function render(summary) {
   const income = summary.byCategory.filter((entry) => entry.type === 'income');
   const expense = summary.byCategory.filter((entry) => entry.type === 'expense');
 
-  incomeBody.innerHTML = rowsFor(income);
-  expenseBody.innerHTML = rowsFor(expense);
+  incomeBody.innerHTML = rowsFor(income, summary.incomeCents);
+  expenseBody.innerHTML = rowsFor(expense, summary.expenseCents);
   incomeSection.hidden = income.length === 0;
   expenseSection.hidden = expense.length === 0;
   emptyState.hidden = summary.byCategory.length > 0;
 }
 
+function showSkeletons() {
+  incomeSection.hidden = false;
+  expenseSection.hidden = false;
+  emptyState.hidden = true;
+  incomeBody.innerHTML = skeletonRows();
+  expenseBody.innerHTML = skeletonRows();
+}
+
 async function load() {
   const id = ++requestId;
   const { year, month: monthNumber } = splitMonth(month);
+  main.setAttribute('aria-busy', 'true');
+  showSkeletons();
+
   try {
     const summary = await getSummary(year, monthNumber);
     if (id !== requestId) {
@@ -81,9 +103,15 @@ async function load() {
     expenseTotal.textContent = money(0);
     balanceTotal.textContent = money(0);
     balanceTotal.classList.remove('negative');
+    incomeBody.innerHTML = '';
+    expenseBody.innerHTML = '';
     incomeSection.hidden = true;
     expenseSection.hidden = true;
     emptyState.hidden = true;
+  } finally {
+    if (id === requestId) {
+      main.removeAttribute('aria-busy');
+    }
   }
 }
 

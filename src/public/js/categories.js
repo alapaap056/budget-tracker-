@@ -1,6 +1,7 @@
 import { listCategories, createCategory, updateCategory, deleteCategory } from './api.js';
 import { escapeHtml } from './format.js';
 
+const main = document.querySelector('.page-main');
 const body = document.getElementById('category-body');
 const addButton = document.getElementById('add-category');
 const emptyState = document.getElementById('empty-state');
@@ -14,9 +15,12 @@ const typeInput = document.getElementById('category-type');
 const formError = document.getElementById('category-form-error');
 const submitButton = document.getElementById('category-submit');
 const cancelButton = document.getElementById('category-cancel');
+const closeButton = document.getElementById('category-close');
+const toast = document.getElementById('toast');
 
 let editingId = null;
 let currentCategories = [];
+let toastTimer = null;
 
 function showError(message) {
   errorMessage.textContent = message;
@@ -38,18 +42,34 @@ function clearFormError() {
   formError.textContent = '';
 }
 
+function showToast(message) {
+  toast.textContent = message;
+  toast.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    toast.hidden = true;
+  }, 2400);
+}
+
+function skeletonRows() {
+  return Array.from(
+    { length: 3 },
+    () => '<tr class="skeleton-row"><td colspan="3"><div class="skeleton"></div></td></tr>',
+  ).join('');
+}
+
 function render(categories) {
   currentCategories = categories;
   body.innerHTML = categories
     .map(
       (category) => `
         <tr>
-          <td>${escapeHtml(category.name)}</td>
-          <td><span class="badge badge-${category.type}">${category.type}</span></td>
-          <td>
+          <td data-label="Name">${escapeHtml(category.name)}</td>
+          <td data-label="Type"><span class="badge badge-${category.type}">${category.type}</span></td>
+          <td data-label="Actions">
             <div class="actions">
-              <button type="button" data-action="edit" data-id="${category.id}">Edit</button>
-              <button type="button" data-action="delete" data-id="${category.id}">Delete</button>
+              <button type="button" class="row-action" data-action="edit" data-id="${category.id}">Edit</button>
+              <button type="button" class="row-action" data-action="delete" data-id="${category.id}">Delete</button>
             </div>
           </td>
         </tr>`,
@@ -59,6 +79,9 @@ function render(categories) {
 }
 
 async function load() {
+  main.setAttribute('aria-busy', 'true');
+  body.innerHTML = skeletonRows();
+  emptyState.hidden = true;
   try {
     const categories = await listCategories();
     clearError();
@@ -67,6 +90,8 @@ async function load() {
     showError(error.message);
     body.innerHTML = '';
     emptyState.hidden = true;
+  } finally {
+    main.removeAttribute('aria-busy');
   }
 }
 
@@ -97,15 +122,18 @@ async function submit() {
   }
 
   const payload = { name, type: typeInput.value };
+  const isEdit = editingId !== null;
+
   submitButton.disabled = true;
   try {
-    if (editingId === null) {
-      await createCategory(payload);
-    } else {
+    if (isEdit) {
       await updateCategory(editingId, payload);
+    } else {
+      await createCategory(payload);
     }
     dialog.close();
     await load();
+    showToast(isEdit ? 'Category updated.' : 'Category added.');
   } catch (error) {
     showFormError(error.message);
   } finally {
@@ -115,9 +143,16 @@ async function submit() {
 
 addButton.addEventListener('click', () => openDialog());
 cancelButton.addEventListener('click', () => dialog.close());
+closeButton.addEventListener('click', () => dialog.close());
 form.addEventListener('submit', (event) => {
   event.preventDefault();
   submit();
+});
+
+errorBanner.addEventListener('click', (event) => {
+  if (event.target.closest('.banner-close')) {
+    clearError();
+  }
 });
 
 body.addEventListener('click', async (event) => {
@@ -141,18 +176,13 @@ body.addEventListener('click', async (event) => {
   try {
     await deleteCategory(id);
     await load();
+    showToast('Category deleted.');
   } catch (error) {
     showError(
       error.status === 409
         ? 'Category has transactions and cannot be deleted.'
         : error.message,
     );
-  }
-});
-
-errorBanner.addEventListener('click', (event) => {
-  if (event.target.closest('.banner-close')) {
-    clearError();
   }
 });
 

@@ -7,6 +7,7 @@ import {
 } from './api.js';
 import { money, isoDate, currentMonth, escapeHtml } from './format.js';
 
+const main = document.querySelector('.page-main');
 const monthFilter = document.getElementById('month-filter');
 const categoryFilter = document.getElementById('category-filter');
 const addButton = document.getElementById('add-transaction');
@@ -25,11 +26,14 @@ const noteInput = document.getElementById('transaction-note');
 const formError = document.getElementById('transaction-form-error');
 const submitButton = document.getElementById('transaction-submit');
 const cancelButton = document.getElementById('transaction-cancel');
+const closeButton = document.getElementById('transaction-close');
+const toast = document.getElementById('toast');
 
 let categories = [];
 let currentTransactions = [];
 let editingId = null;
 let requestId = 0;
+let toastTimer = null;
 
 function showError(message) {
   errorMessage.textContent = message;
@@ -49,6 +53,15 @@ function showFormError(message) {
 function clearFormError() {
   formError.hidden = true;
   formError.textContent = '';
+}
+
+function showToast(message) {
+  toast.textContent = message;
+  toast.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    toast.hidden = true;
+  }, 2400);
 }
 
 function categoryMap() {
@@ -82,6 +95,13 @@ function renderCategories() {
   addButton.disabled = categories.length === 0;
 }
 
+function skeletonRows() {
+  return Array.from(
+    { length: 4 },
+    () => '<tr class="skeleton-row"><td colspan="5"><div class="skeleton"></div></td></tr>',
+  ).join('');
+}
+
 function render(transactions) {
   currentTransactions = transactions;
   const map = categoryMap();
@@ -94,14 +114,14 @@ function render(transactions) {
       const note = transaction.note ? escapeHtml(transaction.note) : '—';
       return `
         <tr>
-          <td>${escapeHtml(isoDate(transaction.date))}</td>
-          <td>${name}</td>
-          <td class="amount amount-${type}">${sign}${money(transaction.amountCents)}</td>
-          <td>${note}</td>
-          <td>
+          <td data-label="Date">${escapeHtml(isoDate(transaction.date))}</td>
+          <td data-label="Category">${name}</td>
+          <td class="amount amount-${type}" data-label="Amount">${sign}${money(transaction.amountCents)}</td>
+          <td class="note-cell" data-label="Note">${note}</td>
+          <td data-label="Actions">
             <div class="actions">
-              <button type="button" data-action="edit" data-id="${transaction.id}">Edit</button>
-              <button type="button" data-action="delete" data-id="${transaction.id}">Delete</button>
+              <button type="button" class="row-action" data-action="edit" data-id="${transaction.id}">Edit</button>
+              <button type="button" class="row-action" data-action="delete" data-id="${transaction.id}">Delete</button>
             </div>
           </td>
         </tr>`;
@@ -120,6 +140,10 @@ async function loadTransactions() {
     filters.categoryId = Number(categoryFilter.value);
   }
 
+  main.setAttribute('aria-busy', 'true');
+  body.innerHTML = skeletonRows();
+  emptyState.hidden = true;
+
   try {
     const transactions = await listTransactions(filters);
     if (id !== requestId) {
@@ -134,6 +158,10 @@ async function loadTransactions() {
     showError(error.message);
     body.innerHTML = '';
     emptyState.hidden = true;
+  } finally {
+    if (id === requestId) {
+      main.removeAttribute('aria-busy');
+    }
   }
 }
 
@@ -206,16 +234,18 @@ async function submit() {
     date: dateInput.value,
     note: noteInput.value.trim() || null,
   };
+  const isEdit = editingId !== null;
 
   submitButton.disabled = true;
   try {
-    if (editingId === null) {
-      await createTransaction(payload);
-    } else {
+    if (isEdit) {
       await updateTransaction(editingId, payload);
+    } else {
+      await createTransaction(payload);
     }
     closeDialog();
     await loadTransactions();
+    showToast(isEdit ? 'Transaction updated.' : 'Transaction added.');
   } catch (error) {
     showFormError(error.message);
   } finally {
@@ -225,6 +255,7 @@ async function submit() {
 
 addButton.addEventListener('click', () => openDialog());
 cancelButton.addEventListener('click', closeDialog);
+closeButton.addEventListener('click', closeDialog);
 form.addEventListener('submit', (event) => {
   event.preventDefault();
   submit();
@@ -260,6 +291,7 @@ body.addEventListener('click', async (event) => {
   try {
     await deleteTransaction(id);
     await loadTransactions();
+    showToast('Transaction deleted.');
   } catch (error) {
     showError(error.message);
   }
