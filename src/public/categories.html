@@ -15,6 +15,55 @@
         <a href="categories.html" aria-current="page">Categories</a>
       </nav>
     </header>
-    <main class="page-main"></main>
+
+    <main class="page-main">
+      <div id="error-banner" class="banner" role="alert" hidden></div>
+
+      <div class="page-head">
+        <h1>Categories</h1>
+        <button type="button" id="add-category" class="primary-button">Add category</button>
+      </div>
+
+      <p id="empty-state" class="empty-state" hidden>No categories yet.</p>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th scope="col">Name</th>
+              <th scope="col">Type</th>
+              <th scope="col">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="category-body"></tbody>
+        </table>
+      </div>
+    </main>
+
+    <dialog id="category-dialog" class="dialog">
+      <form id="category-form" novalidate>
+        <h2 id="category-title">Add category</h2>
+        <p id="category-form-error" class="form-error" role="alert" hidden></p>
+
+        <label class="form-field">
+          <span>Name</span>
+          <input type="text" id="category-name" maxlength="60" required />
+        </label>
+        <label class="form-field">
+          <span>Type</span>
+          <select id="category-type">
+            <option value="expense">Expense</option>
+            <option value="income">Income</option>
+          </select>
+        </label>
+
+        <div class="dialog-actions">
+          <button type="button" id="category-cancel" class="secondary-button">Cancel</button>
+          <button type="submit" id="category-submit" class="primary-button">Save</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script type="module" src="js/categories.js"></script>
   </body>
 </html>

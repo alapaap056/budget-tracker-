@@ -15,6 +15,78 @@
         <a href="categories.html">Categories</a>
       </nav>
     </header>
-    <main class="page-main"></main>
+
+    <main class="page-main">
+      <div id="error-banner" class="banner" role="alert" hidden></div>
+      <div id="no-categories" class="banner banner-info" hidden>
+        Create a category first. <a href="categories.html">Go to Categories</a>
+      </div>
+
+      <div class="page-head">
+        <h1>Transactions</h1>
+        <button type="button" id="add-transaction" class="primary-button">Add transaction</button>
+      </div>
+
+      <div class="filters">
+        <label class="form-field">
+          <span>Month</span>
+          <input type="month" id="month-filter" />
+        </label>
+        <label class="form-field">
+          <span>Category</span>
+          <select id="category-filter">
+            <option value="">All categories</option>
+          </select>
+        </label>
+      </div>
+
+      <p id="empty-state" class="empty-state" hidden>No transactions match these filters.</p>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th scope="col">Date</th>
+              <th scope="col">Category</th>
+              <th scope="col">Amount</th>
+              <th scope="col">Note</th>
+              <th scope="col">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="transaction-body"></tbody>
+        </table>
+      </div>
+    </main>
+
+    <dialog id="transaction-dialog" class="dialog">
+      <form id="transaction-form" novalidate>
+        <h2 id="transaction-title">Add transaction</h2>
+        <p id="transaction-form-error" class="form-error" role="alert" hidden></p>
+
+        <label class="form-field">
+          <span>Amount (PHP)</span>
+          <input type="number" id="transaction-amount" step="0.01" min="0.01" required />
+        </label>
+        <label class="form-field">
+          <span>Date</span>
+          <input type="date" id="transaction-date" required />
+        </label>
+        <label class="form-field">
+          <span>Category</span>
+          <select id="transaction-category" required></select>
+        </label>
+        <label class="form-field">
+          <span>Note (optional)</span>
+          <textarea id="transaction-note" maxlength="200" rows="2"></textarea>
+        </label>
+
+        <div class="dialog-actions">
+          <button type="button" id="transaction-cancel" class="secondary-button">Cancel</button>
+          <button type="submit" id="transaction-submit" class="primary-button">Save</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script type="module" src="js/transactions.js"></script>
   </body>
 </html>
