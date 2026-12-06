@@ -226,6 +226,8 @@ or the database.
 - **Encapsulation** — domain classes keep fields private and validate through
   constructors and update methods.
 - **Single responsibility** — each layer has one job.
+- **Procedural routes** — `src/routes/` exports plain functions that only map
+  HTTP methods and paths. No classes or state in the route layer.
 - **Dependency injection** — services receive repositories through constructors.
   `src/index.js` is the only place that builds concrete objects.
 - **Composition over inheritance** — the error hierarchy is the only deliberate

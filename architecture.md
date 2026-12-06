@@ -61,6 +61,11 @@ sqlite3          Database
 Domain classes are plain JavaScript objects with validation and behavior. They
 do not know about Express or SQL.
 
+Routing is deliberately procedural. Files in `src/routes/` export plain
+functions that map HTTP methods and paths to controller handlers. They hold no
+state, define no classes, and contain no business logic. OOP begins at the
+controller layer.
+
 ## 5. Directory layout
 
 ```
@@ -260,6 +265,8 @@ model enforces the same rules.
   getters and update methods.
 - **Single responsibility** — routes, controllers, services, repositories, and
   domain objects each have one job.
+- **OOP boundary** — the route layer stays procedural: exported functions only,
+  no classes and no state. OOP starts at the controllers.
 - **Composition over inheritance** — services receive repositories through
   constructors. The error hierarchy is the only deliberate inheritance.
 - **Dependency injection** — the composition root constructs concrete objects
