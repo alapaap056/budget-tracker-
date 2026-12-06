@@ -1,5 +1,5 @@
-import { getSummary } from './api.js';
-import { money, currentMonth, shiftMonth, splitMonth, escapeHtml } from './format.js';
+import { getSummary, listTransactions } from './api.js';
+import { money, isoDate, currentMonth, shiftMonth, splitMonth, escapeHtml } from './format.js';
 
 const main = document.querySelector('.page-main');
 const monthInput = document.getElementById('month-input');
@@ -8,11 +8,10 @@ const nextButton = document.getElementById('next-month');
 const incomeTotal = document.getElementById('income-total');
 const expenseTotal = document.getElementById('expense-total');
 const balanceTotal = document.getElementById('balance-total');
-const incomeBody = document.getElementById('income-body');
-const expenseBody = document.getElementById('expense-body');
-const incomeSection = document.getElementById('income-section');
-const expenseSection = document.getElementById('expense-section');
+const categoryList = document.getElementById('category-list');
+const historyBody = document.getElementById('history-body');
 const emptyState = document.getElementById('empty-state');
+const historyEmpty = document.getElementById('history-empty');
 const errorBanner = document.getElementById('error-banner');
 const errorMessage = document.getElementById('error-message');
 
@@ -29,56 +28,91 @@ function clearError() {
   errorMessage.textContent = '';
 }
 
-function skeletonRows() {
+function skeletonBlocks() {
+  return Array.from({ length: 4 }, () => '<div class="skeleton-block"></div>').join('');
+}
+
+function historySkeleton() {
   return Array.from(
-    { length: 3 },
-    () => '<tr class="skeleton-row"><td colspan="3"><div class="skeleton"></div></td></tr>',
+    { length: 4 },
+    () => '<tr class="skeleton-row"><td colspan="4"><div class="skeleton"></div></td></tr>',
   ).join('');
 }
 
-function rowsFor(entries, total) {
-  return entries
+function renderCategories(entries, transactions) {
+  const counts = new Map();
+  for (const transaction of transactions) {
+    counts.set(transaction.categoryId, (counts.get(transaction.categoryId) ?? 0) + 1);
+  }
+  const sorted = [...entries].sort((a, b) => b.totalCents - a.totalCents);
+  const max = Math.max(...sorted.map((entry) => entry.totalCents), 1);
+
+  categoryList.innerHTML = sorted
     .map((entry) => {
-      const percent = total > 0 ? Math.round((entry.totalCents / total) * 100) : 0;
+      const percent = Math.round((entry.totalCents / max) * 100);
+      const count = counts.get(entry.categoryId) ?? 0;
+      return `
+        <div class="category-row">
+          <div class="category-top">
+            <div class="category-info">
+              <span class="category-name">${escapeHtml(entry.name)}</span>
+              <span class="category-count">${count} ${count === 1 ? 'transaction' : 'transactions'}</span>
+            </div>
+            <span class="category-amount">${money(entry.totalCents)}</span>
+          </div>
+          <div class="category-bar">
+            <span class="${entry.type}" style="width: ${percent}%"></span>
+          </div>
+        </div>`;
+    })
+    .join('');
+  emptyState.hidden = sorted.length > 0;
+}
+
+function renderHistory(transactions, entries) {
+  const categories = new Map(entries.map((entry) => [entry.categoryId, entry]));
+  const sorted = [...transactions]
+    .sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id)
+    .slice(0, 8);
+
+  historyBody.innerHTML = sorted
+    .map((transaction) => {
+      const category = categories.get(transaction.categoryId);
+      const type = category?.type ?? 'expense';
+      const sign = type === 'income' ? '+' : '−';
+      const categoryName = category ? escapeHtml(category.name) : 'Unknown category';
+      const description = transaction.note
+        ? escapeHtml(transaction.note)
+        : categoryName;
       return `
         <tr>
-          <td data-label="Category">${escapeHtml(entry.name)}</td>
-          <td class="amount" data-label="Amount">${money(entry.totalCents)}</td>
-          <td data-label="Share">
-            <div class="share-cell">
-              <div class="bar-track" aria-hidden="true">
-                <div class="bar-fill" style="width: ${percent}%"></div>
-              </div>
-              <span class="share-value">${percent}%</span>
-            </div>
+          <td data-label="Date">${escapeHtml(isoDate(transaction.date))}</td>
+          <td class="note-cell" data-label="Description">${description}</td>
+          <td data-label="Category">
+            <span class="category-cell"><span class="type-dot ${type}" aria-hidden="true"></span>${categoryName}</span>
           </td>
+          <td class="amount amount-${type}" data-label="Amount">${sign}${money(transaction.amountCents)}</td>
         </tr>`;
     })
     .join('');
+  historyEmpty.hidden = sorted.length > 0;
 }
 
-function render(summary) {
+function render(summary, transactions) {
   incomeTotal.textContent = money(summary.incomeCents);
   expenseTotal.textContent = money(summary.expenseCents);
   balanceTotal.textContent = money(summary.balanceCents);
   balanceTotal.classList.toggle('negative', summary.balanceCents < 0);
 
-  const income = summary.byCategory.filter((entry) => entry.type === 'income');
-  const expense = summary.byCategory.filter((entry) => entry.type === 'expense');
-
-  incomeBody.innerHTML = rowsFor(income, summary.incomeCents);
-  expenseBody.innerHTML = rowsFor(expense, summary.expenseCents);
-  incomeSection.hidden = income.length === 0;
-  expenseSection.hidden = expense.length === 0;
-  emptyState.hidden = summary.byCategory.length > 0;
+  renderCategories(summary.byCategory, transactions);
+  renderHistory(transactions, summary.byCategory);
 }
 
 function showSkeletons() {
-  incomeSection.hidden = false;
-  expenseSection.hidden = false;
+  categoryList.innerHTML = skeletonBlocks();
+  historyBody.innerHTML = historySkeleton();
   emptyState.hidden = true;
-  incomeBody.innerHTML = skeletonRows();
-  expenseBody.innerHTML = skeletonRows();
+  historyEmpty.hidden = true;
 }
 
 async function load() {
@@ -88,12 +122,15 @@ async function load() {
   showSkeletons();
 
   try {
-    const summary = await getSummary(year, monthNumber);
+    const [summary, transactions] = await Promise.all([
+      getSummary(year, monthNumber),
+      listTransactions({ month }),
+    ]);
     if (id !== requestId) {
       return;
     }
     clearError();
-    render(summary);
+    render(summary, transactions);
   } catch (error) {
     if (id !== requestId) {
       return;
@@ -103,11 +140,10 @@ async function load() {
     expenseTotal.textContent = money(0);
     balanceTotal.textContent = money(0);
     balanceTotal.classList.remove('negative');
-    incomeBody.innerHTML = '';
-    expenseBody.innerHTML = '';
-    incomeSection.hidden = true;
-    expenseSection.hidden = true;
+    categoryList.innerHTML = '';
+    historyBody.innerHTML = '';
     emptyState.hidden = true;
+    historyEmpty.hidden = true;
   } finally {
     if (id === requestId) {
       main.removeAttribute('aria-busy');

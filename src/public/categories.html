@@ -7,49 +7,85 @@
     <link rel="stylesheet" href="css/styles.css" />
   </head>
   <body>
-    <header class="site-nav">
-      <span class="brand"><span class="brand-mark" aria-hidden="true">₱</span>Budget Tracker</span>
-      <nav aria-label="Main">
-        <a href="index.html">Dashboard</a>
-        <a href="transactions.html">Transactions</a>
-        <a href="categories.html" aria-current="page">Categories</a>
-      </nav>
-    </header>
-
-    <main class="page-main">
-      <div id="error-banner" class="banner" role="alert" hidden>
-        <button type="button" class="banner-close" aria-label="Dismiss error">×</button>
-        <span id="error-message"></span>
-      </div>
-
-      <div class="page-head">
-        <div class="page-title">
-          <h1>Categories</h1>
-          <p class="page-subtitle">Choose how income and expenses are grouped.</p>
+    <div class="app">
+      <aside class="sidebar">
+        <div class="sidebar-brand">
+          <span class="brand-mark" aria-hidden="true">₱</span>
+          <span>Budget<br />Tracker</span>
         </div>
-        <button type="button" id="add-category" class="primary-button">Add category</button>
-      </div>
+        <nav class="side-nav" aria-label="Main">
+          <a href="index.html" class="side-link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <rect x="3" y="3" width="7" height="7" rx="1" />
+              <rect x="14" y="3" width="7" height="7" rx="1" />
+              <rect x="3" y="14" width="7" height="7" rx="1" />
+              <rect x="14" y="14" width="7" height="7" rx="1" />
+            </svg>
+            Dashboard
+          </a>
+          <a href="transactions.html" class="side-link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <path d="M4 7h16M4 12h16M4 17h10" />
+            </svg>
+            Transactions
+          </a>
+          <a href="categories.html" class="side-link" aria-current="page">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <path d="M3 12l9-9h9v9l-9 9z" />
+              <circle cx="16" cy="8" r="1.4" />
+            </svg>
+            Categories
+          </a>
+        </nav>
+        <div class="sidebar-foot"><span class="status-dot" aria-hidden="true"></span>Single user</div>
+      </aside>
 
-      <div id="empty-state" class="empty-state" hidden>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
-          <path d="M4 7h16v12H4z" /><path d="M4 10h16" /><path d="M8 15h4" />
-        </svg>
-        <p>No categories yet. Add one to start tracking.</p>
-      </div>
+      <div class="app-body">
+        <header class="topbar">
+          <div class="breadcrumb">Budget <span>/</span> <strong>Categories</strong></div>
+          <div class="topbar-meta">
+            <span class="currency-chip">PHP</span>
+            <span class="avatar" aria-hidden="true">BT</span>
+          </div>
+        </header>
 
-      <div class="table-wrap">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th scope="col">Name</th>
-              <th scope="col">Type</th>
-              <th scope="col">Actions</th>
-            </tr>
-          </thead>
-          <tbody id="category-body"></tbody>
-        </table>
+        <main class="page-main">
+          <div id="error-banner" class="banner" role="alert" hidden>
+            <button type="button" class="banner-close" aria-label="Dismiss error">×</button>
+            <span id="error-message"></span>
+          </div>
+
+          <div class="page-head">
+            <div class="page-title">
+              <h1>Categories</h1>
+              <p class="page-subtitle">Choose how income and expenses are grouped.</p>
+            </div>
+            <button type="button" id="add-category" class="primary-button">Add category</button>
+          </div>
+
+          <div class="panel">
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Name</th>
+                    <th scope="col">Type</th>
+                    <th scope="col">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="category-body"></tbody>
+              </table>
+            </div>
+            <div id="empty-state" class="empty-state" hidden>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                <path d="M4 7h16v12H4z" /><path d="M4 10h16" /><path d="M8 15h4" />
+              </svg>
+              <p>No categories yet. Add one to start tracking.</p>
+            </div>
+          </div>
+        </main>
       </div>
-    </main>
+    </div>
 
     <dialog id="category-dialog" class="dialog" aria-labelledby="category-title">
       <form id="category-form" novalidate>
