@@ -13,17 +13,19 @@ const incomeSection = document.getElementById('income-section');
 const expenseSection = document.getElementById('expense-section');
 const emptyState = document.getElementById('empty-state');
 const errorBanner = document.getElementById('error-banner');
+const errorMessage = document.getElementById('error-message');
 
 let month = currentMonth();
+let requestId = 0;
 
 function showError(message) {
-  errorBanner.textContent = message;
+  errorMessage.textContent = message;
   errorBanner.hidden = false;
 }
 
 function clearError() {
   errorBanner.hidden = true;
-  errorBanner.textContent = '';
+  errorMessage.textContent = '';
 }
 
 function rowsFor(entries) {
@@ -61,13 +63,24 @@ function render(summary) {
 }
 
 async function load() {
+  const id = ++requestId;
   const { year, month: monthNumber } = splitMonth(month);
   try {
     const summary = await getSummary(year, monthNumber);
+    if (id !== requestId) {
+      return;
+    }
     clearError();
     render(summary);
   } catch (error) {
+    if (id !== requestId) {
+      return;
+    }
     showError(error.message);
+    incomeTotal.textContent = money(0);
+    expenseTotal.textContent = money(0);
+    balanceTotal.textContent = money(0);
+    balanceTotal.classList.remove('negative');
     incomeSection.hidden = true;
     expenseSection.hidden = true;
     emptyState.hidden = true;
@@ -88,6 +101,12 @@ monthInput.addEventListener('change', () => {
   }
   month = monthInput.value;
   load();
+});
+
+errorBanner.addEventListener('click', (event) => {
+  if (event.target.closest('.banner-close')) {
+    clearError();
+  }
 });
 
 monthInput.value = month;

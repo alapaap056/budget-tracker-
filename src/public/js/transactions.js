@@ -14,6 +14,7 @@ const body = document.getElementById('transaction-body');
 const emptyState = document.getElementById('empty-state');
 const noCategories = document.getElementById('no-categories');
 const errorBanner = document.getElementById('error-banner');
+const errorMessage = document.getElementById('error-message');
 const dialog = document.getElementById('transaction-dialog');
 const form = document.getElementById('transaction-form');
 const title = document.getElementById('transaction-title');
@@ -28,15 +29,16 @@ const cancelButton = document.getElementById('transaction-cancel');
 let categories = [];
 let currentTransactions = [];
 let editingId = null;
+let requestId = 0;
 
 function showError(message) {
-  errorBanner.textContent = message;
+  errorMessage.textContent = message;
   errorBanner.hidden = false;
 }
 
 function clearError() {
   errorBanner.hidden = true;
-  errorBanner.textContent = '';
+  errorMessage.textContent = '';
 }
 
 function showFormError(message) {
@@ -109,6 +111,7 @@ function render(transactions) {
 }
 
 async function loadTransactions() {
+  const id = ++requestId;
   const filters = {};
   if (monthFilter.value) {
     filters.month = monthFilter.value;
@@ -119,9 +122,15 @@ async function loadTransactions() {
 
   try {
     const transactions = await listTransactions(filters);
+    if (id !== requestId) {
+      return;
+    }
     clearError();
     render(transactions);
   } catch (error) {
+    if (id !== requestId) {
+      return;
+    }
     showError(error.message);
     body.innerHTML = '';
     emptyState.hidden = true;
@@ -136,7 +145,8 @@ async function loadCategories() {
   } catch (error) {
     showError(error.message);
     categories = [];
-    renderCategories();
+    addButton.disabled = true;
+    noCategories.hidden = true;
   }
 }
 
@@ -222,6 +232,12 @@ form.addEventListener('submit', (event) => {
 
 monthFilter.addEventListener('change', loadTransactions);
 categoryFilter.addEventListener('change', loadTransactions);
+
+errorBanner.addEventListener('click', (event) => {
+  if (event.target.closest('.banner-close')) {
+    clearError();
+  }
+});
 
 body.addEventListener('click', async (event) => {
   const button = event.target.closest('button[data-action]');

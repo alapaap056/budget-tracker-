@@ -13,7 +13,7 @@ test('static pages are served', async () => {
     assert.match(dashboard.headers.get('content-type'), /text\/html/);
     assert.match(await dashboard.text(), /Dashboard/);
 
-    for (const page of ['/transactions.html', '/categories.html']) {
+    for (const page of ['/transactions.html', '/categories.html', '/css/styles.css', '/js/dashboard.js']) {
       const response = await fetch(base + page);
       assert.equal(response.status, 200, `${page} should be served`);
     }

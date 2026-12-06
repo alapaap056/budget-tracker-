@@ -5,6 +5,7 @@ const body = document.getElementById('category-body');
 const addButton = document.getElementById('add-category');
 const emptyState = document.getElementById('empty-state');
 const errorBanner = document.getElementById('error-banner');
+const errorMessage = document.getElementById('error-message');
 const dialog = document.getElementById('category-dialog');
 const form = document.getElementById('category-form');
 const title = document.getElementById('category-title');
@@ -18,13 +19,13 @@ let editingId = null;
 let currentCategories = [];
 
 function showError(message) {
-  errorBanner.textContent = message;
+  errorMessage.textContent = message;
   errorBanner.hidden = false;
 }
 
 function clearError() {
   errorBanner.hidden = true;
-  errorBanner.textContent = '';
+  errorMessage.textContent = '';
 }
 
 function showFormError(message) {
@@ -146,6 +147,12 @@ body.addEventListener('click', async (event) => {
         ? 'Category has transactions and cannot be deleted.'
         : error.message,
     );
+  }
+});
+
+errorBanner.addEventListener('click', (event) => {
+  if (event.target.closest('.banner-close')) {
+    clearError();
   }
 });
 

@@ -324,6 +324,16 @@ button:disabled {
   font-weight: 600;
 }
 
+.banner-close {
+  float: right;
+  padding: 0 0.35rem;
+  background: transparent;
+  border: none;
+  color: inherit;
+  font-size: 1.1rem;
+  line-height: 1;
+}
+
 .empty-state {
   color: var(--muted);
   background: var(--surface);
@@ -338,6 +348,8 @@ button:disabled {
   border-radius: var(--radius);
   padding: 0;
   width: min(26rem, calc(100vw - 2rem));
+  max-height: calc(100vh - 2rem);
+  overflow: auto;
   box-shadow: 0 12px 40px rgba(16, 24, 40, 0.25);
 }
 

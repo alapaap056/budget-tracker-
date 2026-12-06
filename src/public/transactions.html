@@ -17,14 +17,17 @@
     </header>
 
     <main class="page-main">
-      <div id="error-banner" class="banner" role="alert" hidden></div>
+      <div id="error-banner" class="banner" role="alert" hidden>
+        <button type="button" class="banner-close" aria-label="Dismiss error">×</button>
+        <span id="error-message"></span>
+      </div>
       <div id="no-categories" class="banner banner-info" hidden>
         Create a category first. <a href="categories.html">Go to Categories</a>
       </div>
 
       <div class="page-head">
         <h1>Transactions</h1>
-        <button type="button" id="add-transaction" class="primary-button">Add transaction</button>
+        <button type="button" id="add-transaction" class="primary-button" disabled>Add transaction</button>
       </div>
 
       <div class="filters">
@@ -58,7 +61,7 @@
       </div>
     </main>
 
-    <dialog id="transaction-dialog" class="dialog">
+    <dialog id="transaction-dialog" class="dialog" aria-labelledby="transaction-title">
       <form id="transaction-form" novalidate>
         <h2 id="transaction-title">Add transaction</h2>
         <p id="transaction-form-error" class="form-error" role="alert" hidden></p>
