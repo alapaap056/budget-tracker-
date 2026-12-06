@@ -788,9 +788,16 @@ button:disabled {
   color: var(--accent-dark);
 }
 
-.row-action[data-action="delete"]:hover {
-  background: var(--red-soft);
+.danger-button {
+  margin-right: auto;
+  border-color: var(--banner-border);
+  background: transparent;
   color: var(--red);
+  font-weight: 600;
+}
+
+.danger-button:hover {
+  background: var(--red-soft);
 }
 
 /* Filters */

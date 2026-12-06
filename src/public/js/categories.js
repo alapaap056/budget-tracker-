@@ -16,6 +16,7 @@ const formError = document.getElementById('category-form-error');
 const submitButton = document.getElementById('category-submit');
 const cancelButton = document.getElementById('category-cancel');
 const closeButton = document.getElementById('category-close');
+const deleteButton = document.getElementById('category-delete');
 const toast = document.getElementById('toast');
 
 let editingId = null;
@@ -69,7 +70,6 @@ function render(categories) {
           <td data-label="Actions">
             <div class="actions">
               <button type="button" class="row-action" data-action="edit" data-id="${category.id}">Edit</button>
-              <button type="button" class="row-action" data-action="delete" data-id="${category.id}">Delete</button>
             </div>
           </td>
         </tr>`,
@@ -100,6 +100,7 @@ function openDialog(category = null) {
   clearFormError();
   editingId = category ? category.id : null;
   title.textContent = category ? 'Edit category' : 'Add category';
+  deleteButton.hidden = !category;
 
   if (category) {
     nameInput.value = category.name;
@@ -155,34 +156,35 @@ errorBanner.addEventListener('click', (event) => {
   }
 });
 
-body.addEventListener('click', async (event) => {
-  const button = event.target.closest('button[data-action]');
+body.addEventListener('click', (event) => {
+  const button = event.target.closest('button[data-action="edit"]');
   if (!button) {
     return;
   }
-  const id = Number(button.dataset.id);
+  const category = currentCategories.find((item) => item.id === Number(button.dataset.id));
+  if (category) {
+    openDialog(category);
+  }
+});
 
-  if (button.dataset.action === 'edit') {
-    const category = currentCategories.find((item) => item.id === id);
-    if (category) {
-      openDialog(category);
-    }
+deleteButton.addEventListener('click', async () => {
+  if (editingId === null || !confirm('Delete this category?')) {
     return;
   }
-
-  if (!confirm('Delete this category?')) {
-    return;
-  }
+  deleteButton.disabled = true;
   try {
-    await deleteCategory(id);
+    await deleteCategory(editingId);
+    dialog.close();
     await load();
     showToast('Category deleted.');
   } catch (error) {
-    showError(
+    showFormError(
       error.status === 409
         ? 'Category has transactions and cannot be deleted.'
         : error.message,
     );
+  } finally {
+    deleteButton.disabled = false;
   }
 });
 

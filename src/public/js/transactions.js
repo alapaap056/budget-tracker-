@@ -31,6 +31,7 @@ const formError = document.getElementById('transaction-form-error');
 const submitButton = document.getElementById('transaction-submit');
 const cancelButton = document.getElementById('transaction-cancel');
 const closeButton = document.getElementById('transaction-close');
+const deleteButton = document.getElementById('transaction-delete');
 const toast = document.getElementById('toast');
 
 let categories = [];
@@ -192,7 +193,6 @@ function render(transactions) {
           <td data-label="Actions">
             <div class="actions">
               <button type="button" class="row-action" data-action="edit" data-id="${transaction.id}">Edit</button>
-              <button type="button" class="row-action" data-action="delete" data-id="${transaction.id}">Delete</button>
             </div>
           </td>
         </tr>`;
@@ -266,6 +266,7 @@ function openDialog(transaction = null) {
   clearFormError();
   editingId = transaction ? transaction.id : null;
   title.textContent = transaction ? 'Edit transaction' : 'Add transaction';
+  deleteButton.hidden = !transaction;
 
   if (transaction) {
     amountInput.value = (transaction.amountCents / 100).toFixed(2);
@@ -400,30 +401,31 @@ errorBanner.addEventListener('click', (event) => {
   }
 });
 
-body.addEventListener('click', async (event) => {
-  const button = event.target.closest('button[data-action]');
+body.addEventListener('click', (event) => {
+  const button = event.target.closest('button[data-action="edit"]');
   if (!button) {
     return;
   }
-  const id = Number(button.dataset.id);
+  const transaction = currentTransactions.find((item) => item.id === Number(button.dataset.id));
+  if (transaction) {
+    openDialog(transaction);
+  }
+});
 
-  if (button.dataset.action === 'edit') {
-    const transaction = currentTransactions.find((item) => item.id === id);
-    if (transaction) {
-      openDialog(transaction);
-    }
+deleteButton.addEventListener('click', async () => {
+  if (editingId === null || !confirm('Delete this transaction?')) {
     return;
   }
-
-  if (!confirm('Delete this transaction?')) {
-    return;
-  }
+  deleteButton.disabled = true;
   try {
-    await deleteTransaction(id);
+    await deleteTransaction(editingId);
+    closeDialog();
     await loadTransactions();
     showToast('Transaction deleted.');
   } catch (error) {
-    showError(error.message);
+    showFormError(error.message);
+  } finally {
+    deleteButton.disabled = false;
   }
 });
 
