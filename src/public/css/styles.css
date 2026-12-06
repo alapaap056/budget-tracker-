@@ -2,6 +2,7 @@
   color-scheme: light;
   --sidebar: #3d4a5c;
   --sidebar-deep: #354150;
+  --sidebar-glass: rgba(61, 74, 92, 0.94);
   --sidebar-text: #aab4c2;
   --bg: #eceff3;
   --surface: #ffffff;
@@ -35,6 +36,7 @@
   color-scheme: dark;
   --sidebar: #1a222d;
   --sidebar-deep: #141b24;
+  --sidebar-glass: rgba(26, 34, 45, 0.94);
   --sidebar-text: #9aa8b8;
   --bg: #121820;
   --surface: #1b232e;
@@ -112,6 +114,7 @@ h2 {
 .sidebar {
   position: sticky;
   top: 0;
+  z-index: 20;
   display: flex;
   flex-direction: column;
   flex: 0 0 var(--sidebar-width);
@@ -124,15 +127,10 @@ h2 {
 .sidebar-brand {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
-  height: 3.5rem;
+  gap: 0.65rem;
+  height: 3.6rem;
   padding: 0 1rem;
   color: #fff;
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  line-height: 1.2;
-  text-transform: uppercase;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
@@ -140,19 +138,37 @@ h2 {
   display: grid;
   place-items: center;
   flex: 0 0 auto;
-  width: 1.6rem;
-  height: 1.6rem;
-  border-radius: 3px;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 5px;
   background: var(--accent);
   color: var(--on-accent);
-  font-size: 0.85rem;
-  letter-spacing: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+}
+
+.brand-name {
+  font-size: 0.92rem;
+  font-weight: 650;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
 }
 
 .side-nav {
   display: flex;
   flex-direction: column;
-  padding: 0.6rem 0;
+  gap: 2px;
+  padding: 0.4rem 0.5rem 0.6rem;
+}
+
+.nav-label {
+  padding: 0.65rem 0.65rem 0.3rem;
+  color: rgba(255, 255, 255, 0.42);
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
 }
 
 .side-link {
@@ -160,30 +176,45 @@ h2 {
   display: flex;
   align-items: center;
   gap: 0.65rem;
-  padding: 0.68rem 1rem;
+  padding: 0.6rem 0.7rem;
   color: var(--sidebar-text);
   text-decoration: none;
   font-size: 0.82rem;
-  border-left: 3px solid transparent;
-  transition: background 0.12s ease, color 0.12s ease;
+  border-radius: 4px;
+  transition: background 0.12s ease, color 0.12s ease, transform 0.12s ease;
+}
+
+.side-link::before {
+  content: "";
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  left: 0;
+  width: 3px;
+  border-radius: 2px;
+  background: transparent;
 }
 
 .side-link svg {
   flex: 0 0 auto;
-  width: 1rem;
-  height: 1rem;
-  opacity: 0.85;
+  width: 1.1rem;
+  height: 1.1rem;
+  opacity: 0.9;
 }
 
 .side-link:hover {
   background: rgba(255, 255, 255, 0.05);
   color: #fff;
+  transform: translateX(2px);
 }
 
 .side-link[aria-current="page"] {
-  background: rgba(26, 179, 148, 0.14);
-  border-left-color: var(--accent);
+  background: rgba(26, 179, 148, 0.18);
   color: #fff;
+}
+
+.side-link[aria-current="page"]::before {
+  background: var(--accent);
 }
 
 .sidebar-foot {
@@ -202,6 +233,7 @@ h2 {
   height: 0.45rem;
   border-radius: 50%;
   background: var(--accent);
+  box-shadow: 0 0 0 3px rgba(26, 179, 148, 0.18);
 }
 
 .app-body {
@@ -1098,18 +1130,26 @@ button:disabled {
   }
 
   .sidebar {
-    position: static;
+    position: sticky;
+    top: 0;
     width: 100%;
     height: auto;
     flex-direction: row;
     flex-wrap: wrap;
     align-items: center;
+    background: var(--sidebar-glass);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
   }
 
   .sidebar-brand {
     height: 3rem;
-    padding: 0 0.9rem;
+    padding: 0 0.75rem;
     border-bottom: none;
+  }
+
+  .nav-label {
+    display: none;
   }
 
   .side-nav {
@@ -1117,18 +1157,20 @@ button:disabled {
     flex-direction: row;
     justify-content: flex-end;
     flex-wrap: wrap;
-    padding: 0.35rem 0.5rem;
+    gap: 0.1rem;
+    padding: 0.3rem 0.45rem;
   }
 
   .side-link {
-    padding: 0.45rem 0.6rem;
-    border-left: none;
-    border-bottom: 2px solid transparent;
+    padding: 0.45rem 0.55rem;
   }
 
-  .side-link[aria-current="page"] {
-    border-left-color: transparent;
-    border-bottom-color: var(--accent);
+  .side-link:hover {
+    transform: none;
+  }
+
+  .side-link::before {
+    display: none;
   }
 
   .sidebar-foot {
