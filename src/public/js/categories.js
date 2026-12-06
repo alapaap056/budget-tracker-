@@ -1,0 +1,152 @@
+import { listCategories, createCategory, updateCategory, deleteCategory } from './api.js';
+import { escapeHtml } from './format.js';
+
+const body = document.getElementById('category-body');
+const addButton = document.getElementById('add-category');
+const emptyState = document.getElementById('empty-state');
+const errorBanner = document.getElementById('error-banner');
+const dialog = document.getElementById('category-dialog');
+const form = document.getElementById('category-form');
+const title = document.getElementById('category-title');
+const nameInput = document.getElementById('category-name');
+const typeInput = document.getElementById('category-type');
+const formError = document.getElementById('category-form-error');
+const submitButton = document.getElementById('category-submit');
+const cancelButton = document.getElementById('category-cancel');
+
+let editingId = null;
+let currentCategories = [];
+
+function showError(message) {
+  errorBanner.textContent = message;
+  errorBanner.hidden = false;
+}
+
+function clearError() {
+  errorBanner.hidden = true;
+  errorBanner.textContent = '';
+}
+
+function showFormError(message) {
+  formError.textContent = message;
+  formError.hidden = false;
+}
+
+function clearFormError() {
+  formError.hidden = true;
+  formError.textContent = '';
+}
+
+function render(categories) {
+  currentCategories = categories;
+  body.innerHTML = categories
+    .map(
+      (category) => `
+        <tr>
+          <td>${escapeHtml(category.name)}</td>
+          <td><span class="badge badge-${category.type}">${category.type}</span></td>
+          <td>
+            <div class="actions">
+              <button type="button" data-action="edit" data-id="${category.id}">Edit</button>
+              <button type="button" data-action="delete" data-id="${category.id}">Delete</button>
+            </div>
+          </td>
+        </tr>`,
+    )
+    .join('');
+  emptyState.hidden = categories.length > 0;
+}
+
+async function load() {
+  try {
+    const categories = await listCategories();
+    clearError();
+    render(categories);
+  } catch (error) {
+    showError(error.message);
+    body.innerHTML = '';
+    emptyState.hidden = true;
+  }
+}
+
+function openDialog(category = null) {
+  form.reset();
+  clearFormError();
+  editingId = category ? category.id : null;
+  title.textContent = category ? 'Edit category' : 'Add category';
+
+  if (category) {
+    nameInput.value = category.name;
+    typeInput.value = category.type;
+  } else {
+    nameInput.value = '';
+    typeInput.value = 'expense';
+  }
+
+  dialog.showModal();
+  nameInput.focus();
+}
+
+async function submit() {
+  clearFormError();
+  const name = nameInput.value.trim();
+  if (!name) {
+    showFormError('Enter a category name.');
+    return;
+  }
+
+  const payload = { name, type: typeInput.value };
+  submitButton.disabled = true;
+  try {
+    if (editingId === null) {
+      await createCategory(payload);
+    } else {
+      await updateCategory(editingId, payload);
+    }
+    dialog.close();
+    await load();
+  } catch (error) {
+    showFormError(error.message);
+  } finally {
+    submitButton.disabled = false;
+  }
+}
+
+addButton.addEventListener('click', () => openDialog());
+cancelButton.addEventListener('click', () => dialog.close());
+form.addEventListener('submit', (event) => {
+  event.preventDefault();
+  submit();
+});
+
+body.addEventListener('click', async (event) => {
+  const button = event.target.closest('button[data-action]');
+  if (!button) {
+    return;
+  }
+  const id = Number(button.dataset.id);
+
+  if (button.dataset.action === 'edit') {
+    const category = currentCategories.find((item) => item.id === id);
+    if (category) {
+      openDialog(category);
+    }
+    return;
+  }
+
+  if (!confirm('Delete this category?')) {
+    return;
+  }
+  try {
+    await deleteCategory(id);
+    await load();
+  } catch (error) {
+    showError(
+      error.status === 409
+        ? 'Category has transactions and cannot be deleted.'
+        : error.message,
+    );
+  }
+});
+
+load();
