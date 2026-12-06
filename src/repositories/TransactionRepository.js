@@ -8,6 +8,7 @@ function toTransaction(row) {
     categoryId: row.category_id,
     amountCents: row.amount_cents,
     date: row.date,
+    time: row.time,
     note: row.note,
   });
 }
@@ -32,18 +33,18 @@ export class TransactionRepository {
       clauses.push('category_id = ?');
       params.push(categoryId);
     }
-    let sql = 'SELECT id, category_id, amount_cents, date, note FROM transactions';
+    let sql = 'SELECT id, category_id, amount_cents, date, time, note FROM transactions';
     if (clauses.length > 0) {
       sql += ` WHERE ${clauses.join(' AND ')}`;
     }
-    sql += ' ORDER BY date DESC, id DESC';
+    sql += ' ORDER BY date DESC, time DESC, id DESC';
     return this.#db.prepare(sql).all(...params).map(toTransaction);
   }
 
   // Get one transaction by id.
   findById(id) {
     const row = this.#db
-      .prepare('SELECT id, category_id, amount_cents, date, note FROM transactions WHERE id = ?')
+      .prepare('SELECT id, category_id, amount_cents, date, time, note FROM transactions WHERE id = ?')
       .get(id);
     return row ? toTransaction(row) : null;
   }
@@ -54,16 +55,17 @@ export class TransactionRepository {
   }
 
   // Insert a new transaction and return it.
-  create({ categoryId, amountCents, date, note }) {
-    const transaction = new Transaction({ categoryId, amountCents, date, note });
+  create({ categoryId, amountCents, date, time, note }) {
+    const transaction = new Transaction({ categoryId, amountCents, date, time, note });
     const result = this.#db
       .prepare(
-        'INSERT INTO transactions (category_id, amount_cents, date, note) VALUES (?, ?, ?, ?)',
+        'INSERT INTO transactions (category_id, amount_cents, date, time, note) VALUES (?, ?, ?, ?, ?)',
       )
       .run(
         transaction.categoryId,
         transaction.amountCents,
         transaction.date,
+        transaction.time,
         transaction.note,
       );
     return new Transaction({
@@ -71,25 +73,27 @@ export class TransactionRepository {
       categoryId: transaction.categoryId,
       amountCents: transaction.amountCents,
       date: transaction.date,
+      time: transaction.time,
       note: transaction.note,
     });
   }
 
   // Update an existing transaction and return it, or null when missing.
-  update(id, { categoryId, amountCents, date, note }) {
+  update(id, { categoryId, amountCents, date, time, note }) {
     const transaction = this.findById(id);
     if (!transaction) {
       return null;
     }
-    transaction.update({ categoryId, amountCents, date, note });
+    transaction.update({ categoryId, amountCents, date, time, note });
     this.#db
       .prepare(
-        'UPDATE transactions SET category_id = ?, amount_cents = ?, date = ?, note = ? WHERE id = ?',
+        'UPDATE transactions SET category_id = ?, amount_cents = ?, date = ?, time = ?, note = ? WHERE id = ?',
       )
       .run(
         transaction.categoryId,
         transaction.amountCents,
         transaction.date,
+        transaction.time,
         transaction.note,
         id,
       );

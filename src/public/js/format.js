@@ -25,6 +25,24 @@ export function isoDate(iso) {
   });
 }
 
+// Get the current local time as HH:MM.
+export function currentTime(now = new Date()) {
+  return `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+}
+
+// Format an HH:MM time for display, or an em dash when missing.
+export function timeLabel(value) {
+  if (!value) {
+    return '—';
+  }
+  const [hours, minutes] = String(value).split(':').map(Number);
+  if (!Number.isInteger(hours) || !Number.isInteger(minutes)) {
+    return value;
+  }
+  const suffix = hours >= 12 ? 'PM' : 'AM';
+  return `${hours % 12 || 12}:${String(minutes).padStart(2, '0')} ${suffix}`;
+}
+
 // Escape text before inserting it into HTML.
 export function escapeHtml(value) {
   return String(value).replace(/[&<>"']/g, (character) => escapeMap[character]);

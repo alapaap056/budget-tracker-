@@ -10,6 +10,7 @@ CREATE TABLE IF NOT EXISTS transactions (
   category_id  INTEGER NOT NULL REFERENCES categories(id),
   amount_cents INTEGER NOT NULL CHECK (amount_cents > 0),
   date         TEXT    NOT NULL,
+  time         TEXT,
   note         TEXT
 );
 

@@ -11,6 +11,7 @@ dependency injection, and domain classes that do not depend on Express or SQL.
 
 - Create, read, update, and delete categories.
 - Create, read, update, and delete transactions.
+- Record an optional time of day (`HH:MM`) with each transaction.
 - Filter transactions by month and category.
 - Monthly summary with income, expense, balance, and per-category totals.
 - SQLite persistence with default categories seeded on first run.
@@ -118,11 +119,13 @@ Create request:
   "categoryId": 2,
   "amountCents": 1250,
   "date": "2026-12-02",
+  "time": "12:30",
   "note": "Lunch"
 }
 ```
 
 Amounts are integer cents, never floating point. Dates use `YYYY-MM-DD`.
+Times use 24-hour `HH:MM` and default to the current local time when omitted.
 The direction of a transaction comes from its category type, so it is not
 stored on the transaction itself.
 

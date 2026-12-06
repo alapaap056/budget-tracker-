@@ -80,6 +80,24 @@ describe('API', () => {
     assert.equal(body.error.type, 'ValidationError');
   });
 
+  test('POST /api/transactions stores and returns a time', async (t) => {
+    const { baseUrl, server, database } = await createTestApp();
+    t.after(() => {
+      server.close();
+      database.close();
+    });
+
+    const response = await post(baseUrl, '/api/transactions', {
+      categoryId: 2,
+      amountCents: 1000,
+      date: '2026-12-01',
+      time: '14:45',
+    });
+    assert.equal(response.status, 201);
+    const body = await response.json();
+    assert.equal(body.time, '14:45');
+  });
+
   test('POST /api/transactions rejects an unknown category', async (t) => {
     const { baseUrl, server, database } = await createTestApp();
     t.after(() => {

@@ -28,6 +28,13 @@ describe('Domain', () => {
     );
   });
 
+  test('Transaction accepts HH:MM time and rejects invalid time', () => {
+    const base = { categoryId: 1, amountCents: 100, date: '2026-12-01' };
+    assert.equal(new Transaction({ ...base, time: '09:30' }).time, '09:30');
+    assert.equal(new Transaction(base).time, null);
+    assert.throws(() => new Transaction({ ...base, time: '25:00' }), ValidationError);
+  });
+
   test('MonthlySummary totals income, expenses, and balance', () => {
     const categories = [
       new Category({ id: 1, name: 'Salary', type: 'income' }),

@@ -33,6 +33,7 @@ export class Database {
   // Create the schema and seed default categories when empty.
   initialize() {
     this.#connection.exec(schema);
+    this.#migrate();
     const { count } = this.#connection
       .prepare('SELECT COUNT(*) AS count FROM categories')
       .get();
@@ -47,6 +48,20 @@ export class Database {
       })();
     }
     return this;
+  }
+
+  // Add columns introduced after the first release without losing data.
+  #migrate() {
+    const columns = this.#connection
+      .prepare('PRAGMA table_info(transactions)')
+      .all();
+    if (!columns.some((column) => column.name === 'time')) {
+      this.#connection.exec('ALTER TABLE transactions ADD COLUMN time TEXT');
+      // Existing rows had no time; stamp them with the migration time.
+      this.#connection.exec(
+        "UPDATE transactions SET time = strftime('%H:%M', 'now', 'localtime') WHERE time IS NULL",
+      );
+    }
   }
 
   // Close the database connection.

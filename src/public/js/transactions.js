@@ -5,7 +5,7 @@ import {
   updateTransaction,
   deleteTransaction,
 } from './api.js';
-import { money, isoDate, currentMonth, escapeHtml } from './format.js';
+import { money, isoDate, currentMonth, currentTime, timeLabel, escapeHtml } from './format.js';
 
 const main = document.querySelector('.page-main');
 const monthFilter = document.getElementById('month-filter');
@@ -25,6 +25,7 @@ const form = document.getElementById('transaction-form');
 const title = document.getElementById('transaction-title');
 const amountInput = document.getElementById('transaction-amount');
 const dateInput = document.getElementById('transaction-date');
+const timeInput = document.getElementById('transaction-time');
 const categoryInput = document.getElementById('transaction-category');
 const noteInput = document.getElementById('transaction-note');
 const formError = document.getElementById('transaction-form-error');
@@ -106,7 +107,7 @@ function renderCategories() {
 function skeletonRows() {
   return Array.from(
     { length: 4 },
-    () => '<tr class="skeleton-row"><td colspan="5"><div class="skeleton"></div></td></tr>',
+    () => '<tr class="skeleton-row"><td colspan="6"><div class="skeleton"></div></td></tr>',
   ).join('');
 }
 
@@ -169,7 +170,18 @@ function visibleTransactions() {
     const left = value(a);
     const right = value(b);
     const order = left < right ? -1 : left > right ? 1 : 0;
-    return order !== 0 ? (sortDir === 'asc' ? order : -order) : b.id - a.id;
+    if (order !== 0) {
+      return sortDir === 'asc' ? order : -order;
+    }
+    if (sortKey === 'date') {
+      const leftTime = a.time ?? '';
+      const rightTime = b.time ?? '';
+      const timeOrder = leftTime < rightTime ? -1 : leftTime > rightTime ? 1 : 0;
+      if (timeOrder !== 0) {
+        return sortDir === 'asc' ? timeOrder : -timeOrder;
+      }
+    }
+    return b.id - a.id;
   });
 }
 
@@ -187,6 +199,7 @@ function render(transactions) {
       return `
         <tr>
           <td data-label="Date">${escapeHtml(isoDate(transaction.date))}</td>
+          <td class="time-cell" data-label="Time">${escapeHtml(timeLabel(transaction.time))}</td>
           <td data-label="Category">${name}</td>
           <td class="amount amount-${type}" data-label="Amount">${sign}${money(transaction.amountCents)}</td>
           <td class="note-cell" data-label="Note">${note}</td>
@@ -271,11 +284,13 @@ function openDialog(transaction = null) {
   if (transaction) {
     amountInput.value = (transaction.amountCents / 100).toFixed(2);
     dateInput.value = transaction.date;
+    timeInput.value = transaction.time ?? currentTime();
     categoryInput.value = String(transaction.categoryId);
     noteInput.value = transaction.note ?? '';
   } else {
     amountInput.value = '';
     dateInput.value = todayIso();
+    timeInput.value = currentTime();
     noteInput.value = '';
     if (categories.length > 0) {
       categoryInput.value = String(categories[0].id);
@@ -301,6 +316,10 @@ async function submit() {
     showFormError('Choose a date.');
     return;
   }
+  if (!timeInput.value) {
+    showFormError('Choose a time.');
+    return;
+  }
   if (!categoryInput.value) {
     showFormError('Choose a category.');
     return;
@@ -310,6 +329,7 @@ async function submit() {
     categoryId: Number(categoryInput.value),
     amountCents,
     date: dateInput.value,
+    time: timeInput.value,
     note: noteInput.value.trim() || null,
   };
   const isEdit = editingId !== null;

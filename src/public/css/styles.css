@@ -701,6 +701,11 @@ button:disabled {
   white-space: nowrap;
 }
 
+.time-cell {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
 .amount-income {
   color: var(--accent-dark);
 }

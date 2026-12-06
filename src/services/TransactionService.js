@@ -1,6 +1,12 @@
 import { ValidationError } from '../errors/ValidationError.js';
 import { NotFoundError } from '../errors/NotFoundError.js';
 
+// Get the current local time as HH:MM.
+function currentTime() {
+  const now = new Date();
+  return `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+}
+
 export class TransactionService {
   #transactions;
   #categories;
@@ -28,7 +34,10 @@ export class TransactionService {
   // Create a transaction after checking that its category exists.
   create(data = {}) {
     this.#assertCategory(data.categoryId);
-    return this.#transactions.create(data);
+    const time = data.time === undefined || data.time === null || data.time === ''
+      ? currentTime()
+      : data.time;
+    return this.#transactions.create({ ...data, time });
   }
 
   // Update a transaction after checking that its category exists.
@@ -40,6 +49,7 @@ export class TransactionService {
       categoryId,
       amountCents: data.amountCents ?? existing.amountCents,
       date: data.date ?? existing.date,
+      time: data.time !== undefined ? data.time : existing.time,
       note: data.note !== undefined ? data.note : existing.note,
     });
   }

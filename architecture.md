@@ -133,6 +133,7 @@ change once transactions reference it.
 | `categoryId` | integer | Must reference an existing category |
 | `amountCents` | integer | Greater than zero |
 | `date` | string | ISO date `YYYY-MM-DD`, valid calendar date |
+| `time` | string | Optional 24-hour `HH:MM` time |
 | `note` | string | Optional, maximum 200 characters |
 
 The direction of a transaction (money in or out) comes from its category type.
@@ -179,6 +180,7 @@ CREATE TABLE IF NOT EXISTS transactions (
   category_id INTEGER NOT NULL REFERENCES categories(id),
   amount_cents INTEGER NOT NULL CHECK (amount_cents > 0),
   date        TEXT NOT NULL,
+  time        TEXT,
   note        TEXT
 );
 
@@ -221,7 +223,7 @@ Base path: `/api`.
 |---|---|---|---|
 | GET | `/transactions?month=YYYY-MM&categoryId=` | — | Filtered list |
 | GET | `/transactions/:id` | — | One transaction or 404 |
-| POST | `/transactions` | `{ categoryId, amountCents, date, note }` | 201 with transaction |
+| POST | `/transactions` | `{ categoryId, amountCents, date, time, note }` | 201 with transaction |
 | PUT | `/transactions/:id` | Same as POST | Updated transaction |
 | DELETE | `/transactions/:id` | — | 204 |
 

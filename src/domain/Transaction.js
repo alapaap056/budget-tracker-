@@ -1,6 +1,7 @@
 import { ValidationError } from '../errors/ValidationError.js';
 
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+const TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
 
 // Validate that a value is a positive integer.
 function normalizePositiveInteger(value, field) {
@@ -27,6 +28,17 @@ function normalizeDate(value) {
   return value;
 }
 
+// Validate an optional time in 24-hour HH:MM format.
+function normalizeTime(value) {
+  if (value === undefined || value === null || value === '') {
+    return null;
+  }
+  if (typeof value !== 'string' || !TIME_PATTERN.test(value)) {
+    throw new ValidationError('time must use HH:MM');
+  }
+  return value;
+}
+
 // Trim a note and enforce the maximum length.
 function normalizeNote(value) {
   if (value === undefined || value === null) {
@@ -47,14 +59,16 @@ export class Transaction {
   #categoryId;
   #amountCents;
   #date;
+  #time;
   #note;
 
   // Create a transaction and validate its fields.
-  constructor({ id = null, categoryId, amountCents, date, note = null }) {
+  constructor({ id = null, categoryId, amountCents, date, time = null, note = null }) {
     this.#id = id;
     this.#categoryId = normalizePositiveInteger(categoryId, 'categoryId');
     this.#amountCents = normalizePositiveInteger(amountCents, 'amountCents');
     this.#date = normalizeDate(date);
+    this.#time = normalizeTime(time);
     this.#note = normalizeNote(note);
   }
 
@@ -78,13 +92,18 @@ export class Transaction {
     return this.#date;
   }
 
+  // Get the transaction time.
+  get time() {
+    return this.#time;
+  }
+
   // Get the transaction note.
   get note() {
     return this.#note;
   }
 
   // Update only the provided fields and validate them.
-  update({ categoryId, amountCents, date, note }) {
+  update({ categoryId, amountCents, date, time, note }) {
     if (categoryId !== undefined) {
       this.#categoryId = normalizePositiveInteger(categoryId, 'categoryId');
     }
@@ -93,6 +112,9 @@ export class Transaction {
     }
     if (date !== undefined) {
       this.#date = normalizeDate(date);
+    }
+    if (time !== undefined) {
+      this.#time = normalizeTime(time);
     }
     if (note !== undefined) {
       this.#note = normalizeNote(note);
@@ -107,6 +129,7 @@ export class Transaction {
       categoryId: this.#categoryId,
       amountCents: this.#amountCents,
       date: this.#date,
+      time: this.#time,
       note: this.#note,
     };
   }
