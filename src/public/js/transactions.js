@@ -10,6 +10,10 @@ import { money, isoDate, currentMonth, escapeHtml } from './format.js';
 const main = document.querySelector('.page-main');
 const monthFilter = document.getElementById('month-filter');
 const categoryFilter = document.getElementById('category-filter');
+const searchInput = document.getElementById('transaction-search');
+const filterChips = document.getElementById('filter-chips');
+const resultCount = document.getElementById('result-count');
+const sortButtons = document.querySelectorAll('.sort-button');
 const addButton = document.getElementById('add-transaction');
 const body = document.getElementById('transaction-body');
 const emptyState = document.getElementById('empty-state');
@@ -34,6 +38,9 @@ let currentTransactions = [];
 let editingId = null;
 let requestId = 0;
 let toastTimer = null;
+let query = '';
+let sortKey = 'date';
+let sortDir = 'desc';
 
 function showError(message) {
   errorMessage.textContent = message;
@@ -102,10 +109,74 @@ function skeletonRows() {
   ).join('');
 }
 
+function renderChips() {
+  const items = [];
+  if (monthFilter.value && monthFilter.value !== currentMonth()) {
+    const label = new Date(`${monthFilter.value}-01T00:00:00`).toLocaleDateString('en-PH', {
+      month: 'short',
+      year: 'numeric',
+    });
+    items.push({ kind: 'month', label: `Month: ${label}` });
+  }
+  const category = categories.find((item) => String(item.id) === categoryFilter.value);
+  if (category) {
+    items.push({ kind: 'category', label: `Category: ${category.name}` });
+  }
+  if (query) {
+    items.push({ kind: 'search', label: `Search: ${searchInput.value.trim()}` });
+  }
+
+  filterChips.hidden = items.length === 0;
+  filterChips.innerHTML =
+    items
+      .map(
+        (item) => `
+        <span class="chip">${escapeHtml(item.label)}
+          <button type="button" class="chip-remove" data-clear="${item.kind}" aria-label="Remove ${escapeHtml(item.label)} filter">×</button>
+        </span>`,
+      )
+      .join('') +
+    (items.length > 1 ? '<button type="button" class="chip-clear" data-clear="all">Clear all</button>' : '');
+}
+
+function visibleTransactions() {
+  const map = categoryMap();
+  const filtered = query
+    ? currentTransactions.filter((transaction) => {
+        const name = map.get(transaction.categoryId)?.name ?? '';
+        return (
+          name.toLowerCase().includes(query) ||
+          (transaction.note ?? '').toLowerCase().includes(query)
+        );
+      })
+    : [...currentTransactions];
+
+  const value = (transaction) => {
+    if (sortKey === 'amount') {
+      return transaction.amountCents;
+    }
+    if (sortKey === 'category') {
+      return (map.get(transaction.categoryId)?.name ?? '').toLowerCase();
+    }
+    if (sortKey === 'note') {
+      return (transaction.note ?? '').toLowerCase();
+    }
+    return transaction.date;
+  };
+
+  return filtered.sort((a, b) => {
+    const left = value(a);
+    const right = value(b);
+    const order = left < right ? -1 : left > right ? 1 : 0;
+    return order !== 0 ? (sortDir === 'asc' ? order : -order) : b.id - a.id;
+  });
+}
+
 function render(transactions) {
   currentTransactions = transactions;
   const map = categoryMap();
-  body.innerHTML = transactions
+  const visible = visibleTransactions();
+  body.innerHTML = visible
     .map((transaction) => {
       const category = map.get(transaction.categoryId);
       const type = category?.type ?? 'expense';
@@ -127,7 +198,11 @@ function render(transactions) {
         </tr>`;
     })
     .join('');
-  emptyState.hidden = transactions.length > 0;
+  emptyState.hidden = visible.length > 0;
+  resultCount.textContent = query
+    ? `Showing ${visible.length} of ${transactions.length} transactions`
+    : `${transactions.length} ${transactions.length === 1 ? 'transaction' : 'transactions'}`;
+  renderChips();
 }
 
 async function loadTransactions() {
@@ -158,6 +233,8 @@ async function loadTransactions() {
     showError(error.message);
     body.innerHTML = '';
     emptyState.hidden = true;
+    resultCount.textContent = '';
+    filterChips.hidden = true;
   } finally {
     if (id === requestId) {
       main.removeAttribute('aria-busy');
@@ -263,6 +340,59 @@ form.addEventListener('submit', (event) => {
 
 monthFilter.addEventListener('change', loadTransactions);
 categoryFilter.addEventListener('change', loadTransactions);
+
+searchInput.addEventListener('input', () => {
+  query = searchInput.value.trim().toLowerCase();
+  render(currentTransactions);
+});
+
+for (const button of sortButtons) {
+  button.addEventListener('click', () => {
+    const key = button.dataset.sort;
+    if (sortKey === key) {
+      sortDir = sortDir === 'asc' ? 'desc' : 'asc';
+    } else {
+      sortKey = key;
+      sortDir = key === 'date' || key === 'amount' ? 'desc' : 'asc';
+    }
+
+    for (const other of sortButtons) {
+      const active = other.dataset.sort === sortKey;
+      other.dataset.active = String(active);
+      other.closest('th').setAttribute('aria-sort', active ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none');
+      const arrow = other.querySelector('.sort-arrow');
+      if (arrow) {
+        arrow.textContent = sortDir === 'asc' ? '▲' : '▼';
+      }
+    }
+
+    render(currentTransactions);
+  });
+}
+
+filterChips.addEventListener('click', (event) => {
+  const button = event.target.closest('[data-clear]');
+  if (!button) {
+    return;
+  }
+  const kind = button.dataset.clear;
+  if (kind === 'all' || kind === 'month') {
+    monthFilter.value = currentMonth();
+  }
+  if (kind === 'all' || kind === 'category') {
+    categoryFilter.value = '';
+  }
+  if (kind === 'all' || kind === 'search') {
+    searchInput.value = '';
+    query = '';
+  }
+
+  if (kind === 'month' || kind === 'category' || kind === 'all') {
+    loadTransactions();
+  } else {
+    render(currentTransactions);
+  }
+});
 
 errorBanner.addEventListener('click', (event) => {
   if (event.target.closest('.banner-close')) {
