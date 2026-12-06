@@ -5,11 +5,13 @@ export class SummaryService {
   #transactions;
   #categories;
 
+  // Store the transaction and category repositories.
   constructor(transactionRepository, categoryRepository) {
     this.#transactions = transactionRepository;
     this.#categories = categoryRepository;
   }
 
+  // Build a summary for a validated year and month.
   getMonthly(yearInput, monthInput) {
     const year = Number(yearInput);
     const month = Number(monthInput);

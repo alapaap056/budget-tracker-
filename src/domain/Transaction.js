@@ -2,6 +2,7 @@ import { ValidationError } from '../errors/ValidationError.js';
 
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
+// Validate that a value is a positive integer.
 function normalizePositiveInteger(value, field) {
   if (!Number.isInteger(value) || value <= 0) {
     throw new ValidationError(`${field} must be a positive integer`);
@@ -9,6 +10,7 @@ function normalizePositiveInteger(value, field) {
   return value;
 }
 
+// Validate that a date is a real calendar date in YYYY-MM-DD format.
 function normalizeDate(value) {
   if (typeof value !== 'string' || !DATE_PATTERN.test(value)) {
     throw new ValidationError('date must use YYYY-MM-DD');
@@ -25,6 +27,7 @@ function normalizeDate(value) {
   return value;
 }
 
+// Trim a note and enforce the maximum length.
 function normalizeNote(value) {
   if (value === undefined || value === null) {
     return null;
@@ -46,6 +49,7 @@ export class Transaction {
   #date;
   #note;
 
+  // Create a transaction and validate its fields.
   constructor({ id = null, categoryId, amountCents, date, note = null }) {
     this.#id = id;
     this.#categoryId = normalizePositiveInteger(categoryId, 'categoryId');
@@ -54,26 +58,32 @@ export class Transaction {
     this.#note = normalizeNote(note);
   }
 
+  // Get the transaction id.
   get id() {
     return this.#id;
   }
 
+  // Get the category id.
   get categoryId() {
     return this.#categoryId;
   }
 
+  // Get the amount in cents.
   get amountCents() {
     return this.#amountCents;
   }
 
+  // Get the transaction date.
   get date() {
     return this.#date;
   }
 
+  // Get the transaction note.
   get note() {
     return this.#note;
   }
 
+  // Update only the provided fields and validate them.
   update({ categoryId, amountCents, date, note }) {
     if (categoryId !== undefined) {
       this.#categoryId = normalizePositiveInteger(categoryId, 'categoryId');
@@ -90,6 +100,7 @@ export class Transaction {
     return this;
   }
 
+  // Convert the transaction to a plain JSON object.
   toJSON() {
     return {
       id: this.#id,

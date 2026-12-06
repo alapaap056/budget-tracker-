@@ -5,15 +5,18 @@ export class TransactionService {
   #transactions;
   #categories;
 
+  // Store the transaction and category repositories.
   constructor(transactionRepository, categoryRepository) {
     this.#transactions = transactionRepository;
     this.#categories = categoryRepository;
   }
 
+  // Get all transactions, optionally filtered by month and category.
   list(filters = {}) {
     return this.#transactions.findAll(filters);
   }
 
+  // Get one transaction by id or throw when it does not exist.
   get(id) {
     const transaction = this.#transactions.findById(id);
     if (!transaction) {
@@ -22,11 +25,13 @@ export class TransactionService {
     return transaction;
   }
 
+  // Create a transaction after checking that its category exists.
   create(data = {}) {
     this.#assertCategory(data.categoryId);
     return this.#transactions.create(data);
   }
 
+  // Update a transaction after checking that its category exists.
   update(id, data = {}) {
     const existing = this.get(id);
     const categoryId = data.categoryId ?? existing.categoryId;
@@ -39,11 +44,13 @@ export class TransactionService {
     });
   }
 
+  // Remove a transaction after checking that it exists.
   remove(id) {
     this.get(id);
     this.#transactions.delete(id);
   }
 
+  // Throw when the category id does not reference a category.
   #assertCategory(categoryId) {
     if (!this.#categories.findById(categoryId)) {
       throw new ValidationError(

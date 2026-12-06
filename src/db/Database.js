@@ -16,6 +16,7 @@ const DEFAULT_CATEGORIES = [
 export class Database {
   #connection;
 
+  // Open the SQLite database and enable foreign keys.
   constructor(path = process.env.DB_PATH ?? './data/budget.db') {
     if (path !== ':memory:') {
       mkdirSync(dirname(resolve(path)), { recursive: true });
@@ -24,10 +25,12 @@ export class Database {
     this.#connection.pragma('foreign_keys = ON');
   }
 
+  // Get the raw database connection.
   get connection() {
     return this.#connection;
   }
 
+  // Create the schema and seed default categories when empty.
   initialize() {
     this.#connection.exec(schema);
     const { count } = this.#connection
@@ -46,6 +49,7 @@ export class Database {
     return this;
   }
 
+  // Close the database connection.
   close() {
     this.#connection.close();
   }

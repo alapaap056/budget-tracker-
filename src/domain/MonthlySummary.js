@@ -4,6 +4,7 @@ export class MonthlySummary {
   #expenseCents;
   #byCategory;
 
+  // Build a monthly summary from transactions and categories.
   constructor({ month, transactions, categories }) {
     this.#month = month;
     const categoryMap = new Map(categories.map((category) => [category.id, category]));
@@ -38,26 +39,32 @@ export class MonthlySummary {
     );
   }
 
+  // Get the summary month in YYYY-MM format.
   get month() {
     return this.#month;
   }
 
+  // Get the total income in cents.
   get incomeCents() {
     return this.#incomeCents;
   }
 
+  // Get the total expense in cents.
   get expenseCents() {
     return this.#expenseCents;
   }
 
+  // Get the income minus expense balance in cents.
   get balanceCents() {
     return this.#incomeCents - this.#expenseCents;
   }
 
+  // Get the totals grouped by category.
   get byCategory() {
     return this.#byCategory;
   }
 
+  // Convert the summary to a plain JSON object.
   toJSON() {
     return {
       month: this.#month,

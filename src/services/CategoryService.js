@@ -6,15 +6,18 @@ export class CategoryService {
   #categories;
   #transactions;
 
+  // Store the category and transaction repositories.
   constructor(categoryRepository, transactionRepository) {
     this.#categories = categoryRepository;
     this.#transactions = transactionRepository;
   }
 
+  // Get all categories.
   list() {
     return this.#categories.findAll();
   }
 
+  // Get one category by id or throw when it does not exist.
   get(id) {
     const category = this.#categories.findById(id);
     if (!category) {
@@ -23,6 +26,7 @@ export class CategoryService {
     return category;
   }
 
+  // Create a category when its name and type are not taken.
   create(data = {}) {
     const category = new Category(data);
     if (this.#categories.findByNameAndType(category.name, category.type)) {
@@ -31,6 +35,7 @@ export class CategoryService {
     return this.#categories.create({ name: category.name, type: category.type });
   }
 
+  // Update a category while protecting existing transactions.
   update(id, data = {}) {
     const existing = this.get(id);
     const candidate = new Category({
@@ -61,6 +66,7 @@ export class CategoryService {
     });
   }
 
+  // Remove a category only when it has no transactions.
   remove(id) {
     this.get(id);
     if (this.#transactions.existsByCategory(id)) {

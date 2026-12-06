@@ -1,5 +1,6 @@
 import { Router } from 'express';
 
+// Create the transaction routes.
 export function createTransactionRoutes(controller) {
   const router = Router();
   router.get('/', controller.list);

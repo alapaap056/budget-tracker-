@@ -3,10 +3,12 @@ import { ValidationError } from '../errors/ValidationError.js';
 export class TransactionController {
   #service;
 
+  // Store the transaction service.
   constructor(service) {
     this.#service = service;
   }
 
+  // Handle GET /api/transactions with optional month and category filters.
   list = (req, res, next) => {
     try {
       const filters = {};
@@ -26,6 +28,7 @@ export class TransactionController {
     }
   };
 
+  // Handle GET /api/transactions/:id.
   get = (req, res, next) => {
     try {
       res.json(this.#service.get(req.params.id).toJSON());
@@ -34,6 +37,7 @@ export class TransactionController {
     }
   };
 
+  // Handle POST /api/transactions.
   create = (req, res, next) => {
     try {
       res.status(201).json(this.#service.create(req.body).toJSON());
@@ -42,6 +46,7 @@ export class TransactionController {
     }
   };
 
+  // Handle PUT /api/transactions/:id.
   update = (req, res, next) => {
     try {
       res.json(this.#service.update(req.params.id, req.body).toJSON());
@@ -50,6 +55,7 @@ export class TransactionController {
     }
   };
 
+  // Handle DELETE /api/transactions/:id.
   remove = (req, res, next) => {
     try {
       this.#service.remove(req.params.id);

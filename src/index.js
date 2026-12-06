@@ -1,10 +1,14 @@
 import { createApp } from './app.js';
+
 import { Database } from './db/Database.js';
+
 import { CategoryRepository } from './repositories/CategoryRepository.js';
 import { TransactionRepository } from './repositories/TransactionRepository.js';
+
 import { CategoryService } from './services/CategoryService.js';
 import { TransactionService } from './services/TransactionService.js';
 import { SummaryService } from './services/SummaryService.js';
+
 import { CategoryController } from './controllers/CategoryController.js';
 import { TransactionController } from './controllers/TransactionController.js';
 import { SummaryController } from './controllers/SummaryController.js';
@@ -29,6 +33,7 @@ const app = createApp({
   summaryController: new SummaryController(summaryService),
 });
 
+// Start the HTTP server.
 app.listen(port, () => {
   console.log(`Budget tracker listening on port ${port}`);
 });

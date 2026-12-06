@@ -1,5 +1,7 @@
 import { Transaction } from '../domain/Transaction.js';
 
+
+// Convert a database row into a Transaction.
 function toTransaction(row) {
   return new Transaction({
     id: row.id,
@@ -13,10 +15,12 @@ function toTransaction(row) {
 export class TransactionRepository {
   #db;
 
+  // Store the database connection.
   constructor(db) {
     this.#db = db;
   }
 
+  // Get all transactions, optionally filtered by month and category.
   findAll({ month, categoryId } = {}) {
     const clauses = [];
     const params = [];
@@ -36,6 +40,7 @@ export class TransactionRepository {
     return this.#db.prepare(sql).all(...params).map(toTransaction);
   }
 
+  // Get one transaction by id.
   findById(id) {
     const row = this.#db
       .prepare('SELECT id, category_id, amount_cents, date, note FROM transactions WHERE id = ?')
@@ -43,10 +48,12 @@ export class TransactionRepository {
     return row ? toTransaction(row) : null;
   }
 
+  // Get all transactions for a year and month.
   findByMonth(year, month) {
     return this.findAll({ month: `${year}-${String(month).padStart(2, '0')}` });
   }
 
+  // Insert a new transaction and return it.
   create({ categoryId, amountCents, date, note }) {
     const transaction = new Transaction({ categoryId, amountCents, date, note });
     const result = this.#db
@@ -68,6 +75,7 @@ export class TransactionRepository {
     });
   }
 
+  // Update an existing transaction and return it, or null when missing.
   update(id, { categoryId, amountCents, date, note }) {
     const transaction = this.findById(id);
     if (!transaction) {
@@ -88,11 +96,13 @@ export class TransactionRepository {
     return transaction;
   }
 
+  // Delete a transaction and report whether a row was removed.
   delete(id) {
     const result = this.#db.prepare('DELETE FROM transactions WHERE id = ?').run(id);
     return result.changes > 0;
   }
 
+  // Report whether any transaction uses the given category.
   existsByCategory(categoryId) {
     const row = this.#db
       .prepare('SELECT 1 AS found FROM transactions WHERE category_id = ? LIMIT 1')

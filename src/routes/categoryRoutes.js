@@ -1,5 +1,6 @@
 import { Router } from 'express';
 
+// Create the category routes.
 export function createCategoryRoutes(controller) {
   const router = Router();
   router.get('/', controller.list);
